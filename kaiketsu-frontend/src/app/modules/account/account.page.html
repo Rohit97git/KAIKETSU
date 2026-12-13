@@ -1,0 +1,151 @@
+<kai-page-header title="My account" subtitle="Your profile, password and sign-in activity." />
+
+<p-tabs [value]="tab()" (valueChange)="tab.set($event!)">
+  <p-tablist>
+    <p-tab value="profile"><i class="pi pi-user"></i> Profile</p-tab>
+    <p-tab value="security"><i class="pi pi-lock"></i> Security</p-tab>
+    <p-tab value="history"><i class="pi pi-history"></i> Sign-in history</p-tab>
+  </p-tablist>
+
+  <p-tabpanels>
+    <p-tabpanel value="profile">
+      @if (user(); as u) {
+        <section class="card panel">
+          <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
+            <div class="card__body stack">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="firstName">First name</label>
+                  <input pInputText id="firstName" formControlName="firstName" autocomplete="given-name" />
+                  <kai-field-error [control]="profileForm.controls.firstName" label="First name" />
+                </div>
+                <div class="field">
+                  <label for="lastName">Last name</label>
+                  <input pInputText id="lastName" formControlName="lastName" autocomplete="family-name" />
+                  <kai-field-error [control]="profileForm.controls.lastName" label="Last name" />
+                </div>
+              </div>
+              <dl class="facts">
+                <dt>Email</dt>
+                <dd>{{ u.email }}</dd>
+                <dt>Employee code</dt>
+                <dd class="mono">{{ u.employeeCode ?? '—' }}</dd>
+                <dt>Roles</dt>
+                <dd>
+                  <div class="row" style="--gap: 0.3rem">
+                    @for (role of u.roles; track role.id) {
+                      <p-tag [value]="role.name" severity="secondary" />
+                    }
+                  </div>
+                </dd>
+              </dl>
+              <p class="muted small" style="margin: 0">To change your email or roles, ask an administrator.</p>
+            </div>
+            <div class="card__footer">
+              <p-button type="submit" label="Save" [disabled]="profileForm.pristine" [loading]="savingProfile()" />
+            </div>
+          </form>
+        </section>
+      }
+    </p-tabpanel>
+
+    <p-tabpanel value="security">
+      <div class="stack panel" style="--gap: 1.25rem">
+        <section class="card">
+          <div class="card__header">
+            <div>
+              <h2>Change password</h2>
+              <p class="muted small">Other devices are signed out when you change it.</p>
+            </div>
+          </div>
+          <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" novalidate>
+            <div class="card__body stack">
+              <!-- Lets password managers match the account. -->
+              <input type="email" [value]="user()?.email" autocomplete="username" hidden readonly />
+              <div class="field">
+                <label for="currentPassword">Current password</label>
+                <p-password inputId="currentPassword" formControlName="currentPassword" [feedback]="false" [toggleMask]="true" autocomplete="current-password" [fluid]="true" />
+                <kai-field-error [control]="passwordForm.controls.currentPassword" label="Current password" />
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="newPassword">New password</label>
+                  <p-password inputId="newPassword" formControlName="newPassword" [toggleMask]="true" autocomplete="new-password" [fluid]="true" />
+                  <kai-field-error [control]="passwordForm.controls.newPassword" label="New password" />
+                </div>
+                <div class="field">
+                  <label for="confirmPassword">Confirm new password</label>
+                  <p-password inputId="confirmPassword" formControlName="confirmPassword" [feedback]="false" [toggleMask]="true" autocomplete="new-password" [fluid]="true" />
+                  <kai-field-error [control]="passwordForm.controls.confirmPassword" label="Confirmation" />
+                </div>
+              </div>
+              <span class="muted small">At least 8 characters, with a letter and a number.</span>
+            </div>
+            <div class="card__footer">
+              <p-button type="submit" label="Change password" icon="pi pi-key" [loading]="changingPassword()" />
+            </div>
+          </form>
+        </section>
+
+        <section class="card danger-zone">
+          <div class="card__body row" style="--gap: 1rem; justify-content: space-between">
+            <div>
+              <h2>Sign out everywhere</h2>
+              <p class="muted small" style="margin: 0.25rem 0 0">Lost a device, or signed in on a shared computer? End every session at once.</p>
+            </div>
+            <p-button label="Sign out everywhere" icon="pi pi-power-off" severity="danger" [outlined]="true" [loading]="signingOutAll()" (onClick)="signOutEverywhere()" />
+          </div>
+        </section>
+      </div>
+    </p-tabpanel>
+
+    <p-tabpanel value="history">
+      <section class="card">
+        <div class="card__header">
+          <div>
+            <h2>Sign-in history</h2>
+            <p class="muted small">Attempts to sign in to your account over the last 180 days. Don't recognise one? Change your password.</p>
+          </div>
+        </div>
+        <p-table
+          [value]="history()"
+          [lazy]="true"
+          (onLazyLoad)="loadHistory($event)"
+          [paginator]="historyTotal() > historyPage"
+          [rows]="historyPage"
+          [totalRecords]="historyTotal()"
+          [loading]="historyLoading()"
+          [tableStyle]="{ 'min-width': '40rem' }"
+        >
+          <ng-template #header>
+            <tr>
+              <th style="width: 12rem">When</th>
+              <th style="width: 10rem">Result</th>
+              <th>Device</th>
+              <th style="width: 10rem">IP address</th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-entry>
+            <tr>
+              <td class="nowrap">{{ entry.createdAt | kaiDate: true }}</td>
+              <td>
+                @if (entry.success) {
+                  <p-tag value="Signed in" severity="success" />
+                } @else {
+                  <p-tag [value]="failureReason(entry.reason)" severity="danger" />
+                }
+              </td>
+              <td [title]="entry.userAgent ?? ''">{{ device(entry.userAgent) }}</td>
+              <td class="mono muted">{{ entry.ip ?? '—' }}</td>
+            </tr>
+          </ng-template>
+          <ng-template #emptymessage>
+            <tr>
+              <td colspan="4"><div class="empty-state">No sign-ins recorded yet.</div></td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </section>
+    </p-tabpanel>
+  </p-tabpanels>
+</p-tabs>

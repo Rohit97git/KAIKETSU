@@ -1,0 +1,130 @@
+<kai-page-header
+  [title]="teamOnly() ? 'My team' : 'People'"
+  [subtitle]="teamOnly() ? 'You and the people who report to you.' : 'Everyone with an account in your company.'"
+>
+  <p-button
+    *kaiCan="'users.invite'"
+    label="Invite person"
+    icon="pi pi-user-plus"
+    (onClick)="inviteOpen.set(true)"
+  />
+</kai-page-header>
+
+<section class="card">
+  <div class="filters">
+    <p-iconfield class="filters__search">
+      <p-inputicon styleClass="pi pi-search" />
+      <input
+        pInputText
+        type="search"
+        placeholder="Search name, email or employee code"
+        aria-label="Search people"
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)"
+        [style]="{ width: '100%' }"
+      />
+    </p-iconfield>
+    <p-select
+      [options]="statusOptions"
+      [ngModel]="status()"
+      (ngModelChange)="setStatus($event)"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="Any status"
+      [showClear]="true"
+      ariaLabel="Filter by status"
+    />
+    @if (canFilterByRole()) {
+      <p-select
+        [options]="roleOptions()"
+        [ngModel]="role()"
+        (ngModelChange)="setRole($event)"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Any role"
+        [showClear]="true"
+        ariaLabel="Filter by role"
+      />
+    }
+    @if (hasFilters()) {
+      <p-button label="Clear" icon="pi pi-filter-slash" [text]="true" severity="secondary" (onClick)="clearFilters()" />
+    }
+  </div>
+
+  @if (error(); as message) {
+    <div class="empty-state">
+      <i class="pi pi-exclamation-circle"></i>
+      <div>{{ message }}</div>
+      <p-button label="Try again" [text]="true" (onClick)="reload()" />
+    </div>
+  } @else {
+    <p-table
+      [value]="rows()"
+      [lazy]="true"
+      (onLazyLoad)="onLazyLoad($event)"
+      [paginator]="pagination().total > pageSize"
+      [rows]="pageSize"
+      [first]="(page() - 1) * pageSize"
+      [totalRecords]="pagination().total"
+      [loading]="loading()"
+      sortField="createdAt"
+      [sortOrder]="-1"
+      dataKey="id"
+      [tableStyle]="{ 'min-width': '52rem' }"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="{first}–{last} of {totalRecords}"
+    >
+      <ng-template #header>
+        <tr>
+          <th pSortableColumn="firstName">Person <p-sortIcon field="firstName" /></th>
+          <th pSortableColumn="employeeCode" style="width: 9rem">Code <p-sortIcon field="employeeCode" /></th>
+          <th>Roles</th>
+          <th pSortableColumn="status" style="width: 8rem">Status <p-sortIcon field="status" /></th>
+          <th pSortableColumn="lastLoginAt" style="width: 10rem">Last sign-in <p-sortIcon field="lastLoginAt" /></th>
+        </tr>
+      </ng-template>
+
+      <ng-template #body let-user>
+        <tr class="row-link" (click)="open(user)">
+          <td>
+            <div class="person">
+              <kai-user-avatar [firstName]="user.firstName" [lastName]="user.lastName" />
+              <div style="min-width: 0">
+                <a class="person__name" [routerLink]="['/users', user.id]" (click)="$event.stopPropagation()">{{ user.fullName }}</a>
+                <div class="muted small">{{ user.email }}</div>
+              </div>
+            </div>
+          </td>
+          <td class="mono">{{ user.employeeCode ?? '—' }}</td>
+          <td>
+            <div class="roles">
+              @for (role of user.roles; track role.id) {
+                <p-tag [value]="role.name" severity="secondary" />
+              }
+            </div>
+          </td>
+          <td><kai-status-tag [status]="user.status" /></td>
+          <td class="nowrap muted">{{ user.lastLoginAt ? (user.lastLoginAt | kaiDate: true) : 'Never' }}</td>
+        </tr>
+      </ng-template>
+
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="5">
+            <div class="empty-state">
+              <i class="pi pi-users"></i>
+              @if (hasFilters()) {
+                <div>Nobody matches these filters.</div>
+                <p-button label="Clear filters" [text]="true" (onClick)="clearFilters()" />
+              } @else {
+                <div>No people yet.</div>
+              }
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  }
+</section>
+
+<kai-invite-user-dialog [(visible)]="inviteOpen" [roles]="roles()" (invited)="onInvited($event)" />

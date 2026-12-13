@@ -1,0 +1,140 @@
+<header class="welcome">
+  <div>
+    <p class="muted small welcome__date">{{ today | kaiDate }} · {{ company()?.companyName }}</p>
+    <h1>{{ greeting() }}</h1>
+  </div>
+</header>
+
+@if (statsLoading()) {
+  <div class="stats">
+    @for (i of [1, 2, 3]; track i) {
+      <p-skeleton height="6.5rem" borderRadius="0.75rem" />
+    }
+  </div>
+} @else if (stats().length) {
+  <div class="stats">
+    @for (stat of stats(); track stat.label) {
+      <a class="card stat" [class]="'stat--' + stat.tone" [routerLink]="stat.link" [queryParams]="stat.query">
+        <span class="stat__icon"><i [class]="stat.icon" aria-hidden="true"></i></span>
+        <span class="stat__text">
+          <span class="stat__value">{{ stat.value ?? '—' }}</span>
+          <span class="stat__label">{{ stat.label }}</span>
+        </span>
+      </a>
+    }
+  </div>
+}
+
+<div class="grid">
+  <div class="stack" style="--gap: 1.25rem">
+    @if (setup().length && setupDone() < setup().length) {
+      <section class="card">
+        <div class="card__header">
+          <div>
+            <h2>Set up {{ company()?.companyName }}</h2>
+            <p class="muted small">{{ setupDone() }} of {{ setup().length }} done</p>
+          </div>
+          <div class="progress" role="progressbar" [attr.aria-valuenow]="setupDone()" aria-valuemin="0" [attr.aria-valuemax]="setup().length">
+            <div class="progress__bar" [style.width.%]="(setupDone() / setup().length) * 100"></div>
+          </div>
+        </div>
+        <ul class="steps">
+          @for (step of setup(); track step.label) {
+            <li [class.steps__done]="step.done">
+              <i [class]="step.done ? 'pi pi-check-circle' : 'pi pi-circle'" aria-hidden="true"></i>
+              <div class="steps__text">
+                <div class="steps__label">{{ step.label }}</div>
+                <div class="muted small">{{ step.hint }}</div>
+              </div>
+              @if (!step.done) {
+                <p-button label="Open" [text]="true" size="small" [routerLink]="step.link" />
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (canReadAudit()) {
+      <section class="card">
+        <div class="card__header">
+          <h2>Recent activity</h2>
+          <a routerLink="/audit-log" class="small">View all</a>
+        </div>
+        <div class="card__body">
+          @if (activity() === null) {
+            <div class="stack" style="--gap: 0.75rem">
+              @for (i of [1, 2, 3, 4]; track i) {
+                <p-skeleton height="1.25rem" />
+              }
+            </div>
+          } @else if (activity()!.length) {
+            <ol class="activity">
+              @for (entry of activity(); track entry.id) {
+                <li>
+                  <span class="activity__dot" aria-hidden="true"></span>
+                  <span class="activity__label">{{ actionLabel(entry.action) }}</span>
+                  <span class="muted small nowrap">{{ entry.createdAt | kaiDate: true }}</span>
+                </li>
+              }
+            </ol>
+          } @else {
+            <span class="muted">No activity yet.</span>
+          }
+        </div>
+      </section>
+    }
+
+    @if (isAdmin()) {
+      <section class="card">
+        <div class="card__header">
+          <div>
+            <h2>Coming next to Kaiketsu</h2>
+            <p class="muted small">The foundation is in place. These modules build on it.</p>
+          </div>
+        </div>
+        <div class="card__body roadmap">
+          @for (item of roadmap; track item.title) {
+            <div class="roadmap__item">
+              <i [class]="item.icon" aria-hidden="true"></i>
+              <div>
+                <div class="roadmap__title">{{ item.title }}</div>
+                <div class="muted small">{{ item.text }}</div>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    }
+  </div>
+
+  @if (user(); as u) {
+    <aside class="card me">
+      <div class="me__head">
+        <kai-user-avatar [firstName]="u.firstName" [lastName]="u.lastName" size="3.25rem" />
+        <div>
+          <div class="me__name">{{ u.fullName }}</div>
+          <div class="muted small">{{ u.email }}</div>
+        </div>
+      </div>
+      <dl class="facts small">
+        <dt>Employee code</dt>
+        <dd class="mono">{{ u.employeeCode ?? '—' }}</dd>
+        <dt>Roles</dt>
+        <dd>
+          <div class="row" style="--gap: 0.3rem">
+            @for (role of u.roles; track role.id) {
+              <p-tag [value]="role.name" severity="secondary" />
+            }
+          </div>
+        </dd>
+        <dt>Last sign-in</dt>
+        <dd>{{ u.lastLoginAt | kaiDate: true }}</dd>
+      </dl>
+      <div class="row" style="--gap: 0.5rem">
+        <p-button label="My account" icon="pi pi-user" [outlined]="true" size="small" routerLink="/account" />
+        <p-button label="Profile" [text]="true" size="small" [routerLink]="['/users', u.id]" />
+      </div>
+    </aside>
+  }
+</div>

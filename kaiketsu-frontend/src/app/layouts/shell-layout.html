@@ -1,0 +1,92 @@
+<ng-template #sidebar>
+  <div class="sidebar">
+    <a routerLink="/" class="brand-mark sidebar__brand" aria-label="Kaiketsu home">
+      <span class="brand-mark__kanji" lang="ja">解決</span>
+      <span class="brand-mark__name">Kaiketsu</span>
+    </a>
+
+    <nav class="sidebar__nav" aria-label="Main">
+      @for (group of navigation(); track group.label) {
+        <div class="sidebar__group">
+          <div class="sidebar__group-label">{{ group.label }}</div>
+          @for (item of group.items; track item.route) {
+            <a
+              class="sidebar__link"
+              [routerLink]="item.route"
+              routerLinkActive="sidebar__link--active"
+              [routerLinkActiveOptions]="{ exact: !!item.exact }"
+              ariaCurrentWhenActive="page"
+            >
+              <i [class]="item.icon" aria-hidden="true"></i>
+              <span>{{ item.label }}</span>
+            </a>
+          }
+        </div>
+      }
+    </nav>
+
+    @if (company(); as c) {
+      <div class="sidebar__company">
+        <i class="pi pi-building" aria-hidden="true"></i>
+        <div>
+          <div class="sidebar__company-name">{{ c.companyName }}</div>
+          <div class="sidebar__company-code">{{ c.companyCode }}</div>
+        </div>
+      </div>
+    }
+  </div>
+</ng-template>
+
+<div class="shell">
+  <aside class="shell__sidebar">
+    <ng-container [ngTemplateOutlet]="sidebar" />
+  </aside>
+
+  <div class="shell__main">
+    <header class="topbar">
+      <p-button
+        class="topbar__menu"
+        icon="pi pi-bars"
+        [text]="true"
+        severity="secondary"
+        ariaLabel="Open menu"
+        (onClick)="drawerOpen.set(true)"
+      />
+      <div class="topbar__company">{{ company()?.companyName }}</div>
+
+      <div class="topbar__actions">
+        <p-button
+          [icon]="theme.dark() ? 'pi pi-sun' : 'pi pi-moon'"
+          [text]="true"
+          [rounded]="true"
+          severity="secondary"
+          [ariaLabel]="theme.dark() ? 'Switch to light mode' : 'Switch to dark mode'"
+          [pTooltip]="theme.dark() ? 'Light mode' : 'Dark mode'"
+          tooltipPosition="bottom"
+          (onClick)="theme.toggle()"
+        />
+
+        @if (user(); as u) {
+          <button type="button" class="topbar__user" (click)="menu.toggle($event)" aria-haspopup="menu">
+            <kai-user-avatar [firstName]="u.firstName" [lastName]="u.lastName" size="2rem" />
+            <span class="topbar__user-text">
+              <span class="topbar__user-name">{{ u.fullName }}</span>
+              <span class="topbar__user-role">{{ roleNames() }}</span>
+            </span>
+            <i class="pi pi-angle-down" aria-hidden="true"></i>
+          </button>
+          <p-menu #menu [model]="userMenu" [popup]="true" appendTo="body" />
+        }
+      </div>
+    </header>
+
+    <main class="shell__content" id="main">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+
+<!-- Mobile menu. Outside .shell so its host element does not take a grid cell. -->
+<p-drawer [visible]="drawerOpen()" (visibleChange)="drawerOpen.set($event)" [modal]="true" styleClass="shell__drawer">
+  <ng-container [ngTemplateOutlet]="sidebar" />
+</p-drawer>

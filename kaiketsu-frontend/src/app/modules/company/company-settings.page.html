@@ -1,0 +1,185 @@
+<kai-page-header
+  title="Company"
+  [subtitle]="canEdit() ? 'Your company profile and the policies other modules rely on.' : 'Your company profile. Only administrators can change it.'"
+/>
+
+@if (loading()) {
+  <div class="stack">
+    <p-skeleton height="16rem" borderRadius="0.75rem" />
+    <p-skeleton height="14rem" borderRadius="0.75rem" />
+  </div>
+} @else if (loadError(); as message) {
+  <div class="card empty-state">
+    <i class="pi pi-building"></i>
+    <div>{{ message }}</div>
+    <p-button label="Try again" [text]="true" (onClick)="load()" />
+  </div>
+} @else if (company(); as c) {
+  @if (stale()) {
+    <p-message severity="warn" [style]="{ marginBottom: '1rem' }">
+      <div class="row" style="--gap: 1rem">
+        <span>Someone else saved these settings after you opened them. Reload to see the latest, then reapply your change.</span>
+        <p-button label="Reload" size="small" (onClick)="load()" />
+      </div>
+    </p-message>
+  }
+  @if (error()) {
+    <p-message severity="error" [style]="{ marginBottom: '1rem' }">{{ error() }}</p-message>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate class="layout">
+    <section class="card">
+      <div class="card__header">
+        <div>
+          <h2>Profile</h2>
+          <p class="muted small">Registered {{ c.createdAt | kaiDate }}</p>
+        </div>
+        <div class="row" style="--gap: 0.5rem">
+          <span class="mono muted">{{ c.companyCode }}</span>
+          <p-tag [value]="c.status" [severity]="c.status === 'Active' ? 'success' : 'warn'" />
+        </div>
+      </div>
+      <div class="card__body form-grid">
+        <div class="field span-all">
+          <label for="companyName">Company name</label>
+          <input pInputText id="companyName" type="text" formControlName="companyName" required />
+          <kai-field-error [control]="form.controls.companyName" label="Company name" />
+        </div>
+        <div class="field">
+          <label for="industry">Industry</label>
+          <input pInputText id="industry" formControlName="industry" />
+          <kai-field-error [control]="form.controls.industry" label="Industry" />
+        </div>
+        <div class="field">
+          <label for="email">Company email</label>
+          <input pInputText id="email" type="email" formControlName="email" />
+          <kai-field-error [control]="form.controls.email" label="Email" />
+        </div>
+        <div class="field">
+          <label for="phone">Phone number</label>
+          <input
+            #phoneInput
+            pInputText
+            id="phone"
+            type="tel"
+            inputmode="numeric"
+            formControlName="phone"
+            required
+            [placeholder]="phoneHolder"
+            (input)="filterPhone(phoneInput)"
+            [attr.aria-invalid]="form.controls.phone.touched && form.controls.phone.invalid"
+            aria-describedby="phone-error"
+          />
+          <div id="phone-error">
+            @if (form.controls.phone.touched && form.controls.phone.invalid) {
+              @if (form.controls.phone.hasError('pattern')) {
+                <small class="field-error" role="alert">Phone number must contain exactly 10 digits.</small>
+              } @else {
+                <kai-field-error [control]="form.controls.phone" label="Phone number" />
+              }
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="card__header" style="border-top: 1px solid var(--kai-border)"><h3>Address</h3></div>
+      <div class="card__body form-grid" formGroupName="address">
+        <div class="field span-all">
+          <label for="line1">Address line 1</label>
+          <input pInputText id="line1" formControlName="line1" autocomplete="address-line1" />
+        </div>
+        <div class="field span-all">
+          <label for="line2">Address line 2</label>
+          <input pInputText id="line2" formControlName="line2" autocomplete="address-line2" />
+        </div>
+        <div class="field">
+          <label for="city">City</label>
+          <input pInputText id="city" formControlName="city" autocomplete="address-level2" />
+        </div>
+        <div class="field">
+          <label for="state">State / region</label>
+          <input pInputText id="state" formControlName="state" autocomplete="address-level1" />
+        </div>
+        <div class="field">
+          <label for="postalCode">Postal code</label>
+          <input pInputText id="postalCode" formControlName="postalCode" autocomplete="postal-code" />
+          <kai-field-error [control]="form.controls.address.controls.postalCode" label="Postal code" />
+        </div>
+        <div class="field">
+          <label for="country">Country</label>
+          <input pInputText id="country" formControlName="country" autocomplete="country-name" />
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card__header">
+        <div>
+          <h2>Policies</h2>
+          <p class="muted small">Used for dates across the app, and later by attendance, leave, payroll and finance.</p>
+        </div>
+      </div>
+      <div class="card__body form-grid" formGroupName="settings">
+        <div class="field">
+          <label for="timezone">Time zone</label>
+          <p-select
+            inputId="timezone"
+            formControlName="timezone"
+            [options]="timeZoneOptions"
+            optionLabel="label"
+            optionValue="value"
+            [filter]="true"
+            filterBy="label"
+            [virtualScroll]="true"
+            [virtualScrollItemSize]="36"
+            appendTo="body"
+          />
+        </div>
+        <div class="field">
+          <label for="dateFormat">Date format</label>
+          <p-select inputId="dateFormat" formControlName="dateFormat" [options]="dateFormatOptions" optionLabel="label" optionValue="value" appendTo="body" />
+          <span class="hint">Now: <span class="preview">{{ preview() }}</span></span>
+        </div>
+        <div class="field">
+          <label for="currency">Currency</label>
+          <p-select
+            inputId="currency"
+            formControlName="currency"
+            [options]="currencyOptions"
+            optionLabel="label"
+            optionValue="value"
+            [editable]="true"
+            appendTo="body"
+          />
+          <span class="hint">ISO code, e.g. INR or USD.</span>
+          <kai-field-error [control]="form.controls.settings.controls.currency" label="Currency" />
+        </div>
+        <div class="field">
+          <label for="fiscal">Fiscal year starts in</label>
+          <p-select inputId="fiscal" formControlName="fiscalYearStartMonth" [options]="monthOptions" optionLabel="label" optionValue="value" appendTo="body" />
+        </div>
+        <div class="field span-all">
+          <label id="working-days-label">Working days</label>
+          <p-selectbutton
+            formControlName="workingDays"
+            [options]="weekdayOptions"
+            optionLabel="label"
+            optionValue="value"
+            [multiple]="true"
+            ariaLabelledBy="working-days-label"
+          />
+          <kai-field-error [control]="form.controls.settings.controls.workingDays" label="Working days" />
+        </div>
+      </div>
+    </section>
+
+    @if (canEdit() && form.dirty) {
+      <div class="sticky-actions">
+        <span class="muted small"><i class="pi pi-circle-fill" style="font-size: 0.5rem; color: var(--p-orange-500)"></i> Unsaved changes</span>
+        <span class="spacer"></span>
+        <p-button label="Discard" severity="secondary" [text]="true" (onClick)="discard()" />
+        <p-button type="submit" label="Save changes" icon="pi pi-check" [loading]="saving()" />
+      </div>
+    }
+  </form>
+}

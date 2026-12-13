@@ -1,0 +1,168 @@
+<kai-page-header
+  title="Audit log"
+  subtitle="Every sensitive change: who made it, when, from where, and what changed. Entries can never be edited or deleted."
+/>
+
+<section class="card">
+  <div class="filters">
+    <p-select
+      [options]="categories"
+      [ngModel]="category()"
+      (ngModelChange)="setCategory($event)"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="All activity"
+      [showClear]="true"
+      ariaLabel="Filter by area"
+    />
+    <p-datepicker
+      [ngModel]="range()"
+      (ngModelChange)="setRange($event)"
+      selectionMode="range"
+      [readonlyInput]="true"
+      [showIcon]="true"
+      [showButtonBar]="true"
+      [maxDate]="today"
+      placeholder="Any date"
+      ariaLabel="Filter by date range"
+      appendTo="body"
+    />
+    @if (recordFilter(); as record) {
+      <p-tag severity="info" [rounded]="true">
+        <span class="record-chip">
+          One {{ record.entityType.toLowerCase() }} only
+          <button type="button" (click)="clearRecordFilter()" aria-label="Show all records"><i class="pi pi-times"></i></button>
+        </span>
+      </p-tag>
+    }
+    <span class="spacer"></span>
+    @if (hasFilters()) {
+      <p-button label="Clear" icon="pi pi-filter-slash" [text]="true" severity="secondary" (onClick)="clearFilters()" />
+    }
+    <p-button icon="pi pi-refresh" [text]="true" severity="secondary" ariaLabel="Refresh" (onClick)="reload()" />
+  </div>
+
+  @if (error(); as message) {
+    <div class="empty-state">
+      <i class="pi pi-exclamation-circle"></i>
+      <div>{{ message }}</div>
+      <p-button label="Try again" [text]="true" (onClick)="reload()" />
+    </div>
+  } @else {
+    <p-table
+      [value]="rows()"
+      [lazy]="true"
+      (onLazyLoad)="onLazyLoad($event)"
+      [paginator]="pagination().total > pageSize"
+      [rows]="pageSize"
+      [first]="(page() - 1) * pageSize"
+      [totalRecords]="pagination().total"
+      [loading]="loading()"
+      sortField="createdAt"
+      [sortOrder]="-1"
+      dataKey="id"
+      [tableStyle]="{ 'min-width': '50rem' }"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="{first}–{last} of {totalRecords}"
+    >
+      <ng-template #header>
+        <tr>
+          <th style="width: 3rem"></th>
+          <th pSortableColumn="createdAt" style="width: 11rem">When <p-sortIcon field="createdAt" /></th>
+          <th pSortableColumn="action">Action <p-sortIcon field="action" /></th>
+          <th>By</th>
+          <th style="width: 9rem">IP address</th>
+        </tr>
+      </ng-template>
+
+      <ng-template #body let-entry>
+        <tr class="row-link" (click)="toggle(entry.id)">
+          <td>
+            <button
+              type="button"
+              class="expander"
+              [attr.aria-expanded]="!!expanded()[entry.id]"
+              [attr.aria-label]="expanded()[entry.id] ? 'Hide details' : 'Show details'"
+              (click)="$event.stopPropagation(); toggle(entry.id)"
+            >
+              <i class="pi" [class.pi-chevron-down]="expanded()[entry.id]" [class.pi-chevron-right]="!expanded()[entry.id]"></i>
+            </button>
+          </td>
+          <td class="nowrap">{{ entry.createdAt | kaiDate: true }}</td>
+          <td>
+            <div class="action">{{ actionLabel(entry.action) }}</div>
+            <code class="muted">{{ entry.action }}</code>
+          </td>
+          <td>
+            @if (entry.actor) {
+              <a [routerLink]="['/users', entry.actor]" (click)="$event.stopPropagation()">{{ actorName(entry.actor) }}</a>
+            } @else {
+              <span class="muted">System</span>
+            }
+          </td>
+          <td class="mono muted">{{ entry.ip ?? '—' }}</td>
+        </tr>
+
+        @if (expanded()[entry.id]) {
+          <tr class="details-row">
+            <td></td>
+            <td colspan="4">
+              <div class="details">
+                @if (changes(entry); as list) {
+                  @if (list.length) {
+                    <table class="diff">
+                      <thead>
+                        <tr>
+                          <th>Field</th>
+                          <th>Before</th>
+                          <th>After</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (change of list; track change.field) {
+                          <tr>
+                            <td class="mono">{{ change.field }}</td>
+                            <td class="diff__before">{{ change.before }}</td>
+                            <td class="diff__after">{{ change.after }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  } @else {
+                    <span class="muted">No field changes recorded for this action.</span>
+                  }
+                }
+                <dl class="facts small">
+                  <dt>Record</dt>
+                  <dd>
+                    {{ entry.entityType }}
+                    @if (entry.entityId) {
+                      <code class="muted">{{ entry.entityId }}</code>
+                    }
+                  </dd>
+                  @if (entry.metadata) {
+                    <dt>Details</dt>
+                    <dd><code>{{ entry.metadata | json }}</code></dd>
+                  }
+                  <dt>Request id</dt>
+                  <dd><code>{{ entry.requestId ?? '—' }}</code></dd>
+                </dl>
+              </div>
+            </td>
+          </tr>
+        }
+      </ng-template>
+
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="5">
+            <div class="empty-state">
+              <i class="pi pi-history"></i>
+              <div>{{ hasFilters() ? 'No activity matches these filters.' : 'No activity recorded yet.' }}</div>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  }
+</section>

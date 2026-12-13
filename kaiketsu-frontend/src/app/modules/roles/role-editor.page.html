@@ -1,0 +1,123 @@
+<a routerLink="/roles" class="back-link"><i class="pi pi-arrow-left"></i> Roles</a>
+
+@if (loading()) {
+  <div class="stack">
+    <p-skeleton width="20rem" height="2rem" />
+    <p-skeleton height="10rem" borderRadius="0.75rem" />
+    <p-skeleton height="20rem" borderRadius="0.75rem" />
+  </div>
+} @else if (loadError(); as message) {
+  <div class="card empty-state">
+    <i class="pi pi-key"></i>
+    <div>{{ message }}</div>
+    <p-button label="Back to roles" [text]="true" routerLink="/roles" />
+  </div>
+} @else {
+  <kai-page-header
+    [title]="isNew() ? 'New role' : role()!.name"
+    [subtitle]="role()?.isSystem ? 'Built-in role. It cannot be changed, but you can start a custom role from it.' : 'Custom role for your company.'"
+  >
+    @if (role(); as r) {
+      @if (r.isSystem) {
+        <p-tag value="System role" icon="pi pi-lock" severity="secondary" />
+      }
+      @if (canManage()) {
+        <p-button
+          label="Duplicate"
+          icon="pi pi-copy"
+          severity="secondary"
+          [outlined]="true"
+          [routerLink]="['/roles/new']"
+          [queryParams]="{ from: r.id }"
+        />
+      }
+      @if (canManage() && !r.isSystem) {
+        <p-button label="Delete" icon="pi pi-trash" severity="danger" [text]="true" [loading]="deleting()" (onClick)="remove()" />
+      }
+    }
+  </kai-page-header>
+
+  @if (stale()) {
+    <p-message severity="warn" [style]="{ marginBottom: '1rem' }">
+      <div class="row" style="--gap: 1rem">
+        <span>Someone else changed this role after you opened it. Reload to see their version, then make your change again.</span>
+        <p-button label="Reload" size="small" (onClick)="reloadLatest()" />
+      </div>
+    </p-message>
+  }
+  @if (error()) {
+    <p-message severity="error" [style]="{ marginBottom: '1rem' }">{{ error() }}</p-message>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate class="stack" style="--gap: 1.25rem">
+    <section class="card">
+      <div class="card__header"><h2>Details</h2></div>
+      <div class="card__body form-grid">
+        <div class="field">
+          <label for="name">Name</label>
+          <input pInputText id="name" formControlName="name" placeholder="e.g. Team Lead" />
+          <kai-field-error [control]="form.controls.name" label="Name" />
+        </div>
+        <div class="field">
+          <label for="key">Key</label>
+          <input pInputText id="key" formControlName="key" class="mono" style="text-transform: uppercase" />
+          <span class="hint">Unique identifier, e.g. TEAM_LEAD. Cannot be changed later.</span>
+          <kai-field-error [control]="form.controls.key" label="Key" />
+        </div>
+        <div class="field span-all">
+          <label for="description">Description <span class="muted">(optional)</span></label>
+          <textarea pTextarea id="description" formControlName="description" rows="2" [autoResize]="true"></textarea>
+          <kai-field-error [control]="form.controls.description" label="Description" />
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card__header">
+        <div>
+          <h2>Permissions <span class="muted small">({{ grantCount() }} granted)</span></h2>
+          <p class="muted small">{{ scopeHint }}</p>
+        </div>
+      </div>
+      @if (!readOnly()) {
+        <p class="muted small grey-note">
+          <i class="pi pi-info-circle"></i> Greyed-out options go beyond your own access, so you cannot grant them.
+        </p>
+      }
+
+      @for (group of groups(); track group.label) {
+        <div class="perm-group">
+          <h3>{{ group.label }}</h3>
+          @for (row of group.rows; track row.key) {
+            <div class="perm-row">
+              <div class="perm-row__text">
+                <div class="perm-row__description" [id]="'perm-' + row.key">{{ row.description }}</div>
+                <code class="muted">{{ row.key }}</code>
+              </div>
+              <p-selectbutton
+                [options]="row.options"
+                [ngModel]="grants()[row.key] ?? null"
+                (ngModelChange)="setGrant(row.key, $event)"
+                [ngModelOptions]="{ standalone: true }"
+                optionLabel="label"
+                optionValue="value"
+                optionDisabled="disabled"
+                [allowEmpty]="false"
+                [disabled]="readOnly()"
+                size="small"
+                [ariaLabelledBy]="'perm-' + row.key"
+              />
+            </div>
+          }
+        </div>
+      }
+
+      @if (!readOnly()) {
+        <div class="card__footer">
+          <p-button label="Cancel" severity="secondary" [text]="true" routerLink="/roles" />
+          <p-button type="submit" [label]="isNew() ? 'Create role' : 'Save changes'" icon="pi pi-check" [loading]="saving()" />
+        </div>
+      }
+    </section>
+  </form>
+}

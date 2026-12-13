@@ -1,0 +1,295 @@
+<header class="rowline">
+  <div>
+    <h1>Work hub</h1>
+    <span class="muted">{{ data()?.today }} · {{ data()?.timezone }}</span>
+  </div>
+  <div class="actions">
+    @if (data(); as w) {
+      @if (w.manager) {
+        <button [disabled]="busy()" (click)="load(!w.team)">
+          {{ w.team ? 'My records' : 'Company records' }}
+        </button>
+      }
+      <button [disabled]="busy()" (click)="exportReport()">
+        <i class="pi pi-download"></i> CSV report
+      </button>
+    }
+    <button [disabled]="busy()" (click)="load()" aria-label="Refresh">
+      <i class="pi pi-refresh"></i>
+    </button>
+  </div>
+</header>
+@if (error()) {
+  <p role="alert">{{ error() }}</p>
+}
+@if (data(); as w) {
+  <section class="stats" aria-label="Overview">
+    <div>
+      <small>{{ w.team ? 'Company' : 'My' }} hours</small><b>{{ duration(w.summary.minutes) }}</b>
+    </div>
+    <div>
+      <small>Pending leave</small><b>{{ w.summary.pending }}</b>
+    </div>
+    <div>
+      <small>Overdue tasks</small><b>{{ w.summary.overdue }}</b>
+    </div>
+    <div>
+      <small>Next holiday</small><b>{{ w.summary.nextHoliday || 'None planned' }}</b>
+    </div>
+  </section>
+  <nav aria-label="Work areas">
+    @for (name of tabs; track name) {
+      <a
+        routerLink="/work"
+        [queryParams]="{ tab: name.toLowerCase() }"
+        [class.selected]="tab() === name"
+        [attr.aria-current]="tab() === name ? 'page' : null"
+        >{{ name }}</a
+      >
+    }
+  </nav>
+  <section [attr.aria-busy]="busy()">
+    @switch (tab()) {
+      @case ('Tasks') {
+        <form class="panel" (ngSubmit)="create()" ngNativeValidate>
+          <label class="grow"
+            >Task title<input
+              name="title"
+              [(ngModel)]="task.title"
+              required
+              minlength="2"
+              maxlength="120"
+              placeholder="What needs doing?"
+          /></label>
+          <label>Due date<input type="date" name="due" [(ngModel)]="task.due" required /></label>
+          <label
+            >Priority<select name="priority" [(ngModel)]="task.priority">
+              <option>Normal</option>
+              <option>High</option>
+              <option>Low</option>
+            </select></label
+          >
+          @if (w.team && auth.can('users.read', 'company')) {
+            <div class="grow">
+              <label for="assignee">Assign to</label
+              ><kai-user-picker inputId="assignee" [(value)]="picked" placeholder="Me by default" />
+            </div>
+          }
+          <details class="steps">
+            <summary>Checklist (optional)</summary>
+            <label
+              >One item per line, up to 12 items
+              <textarea
+                name="checklist"
+                rows="3"
+                [(ngModel)]="checklist"
+                placeholder="Prepare brief&#10;Review with team"
+              ></textarea>
+            </label>
+          </details>
+          <button class="primary" [disabled]="busy() || task.title.trim().length < 2">
+            Add task
+          </button>
+        </form>
+        <div class="actions filters">
+          <input
+            type="search"
+            aria-label="Search tasks"
+            placeholder="Search tasks or people"
+            [ngModel]="search()"
+            (ngModelChange)="search.set($event)"
+          />
+          <select
+            aria-label="Priority filter"
+            [ngModel]="priority()"
+            (ngModelChange)="priority.set($event)"
+          >
+            <option value="All">All priorities</option>
+            <option>High</option>
+            <option>Normal</option>
+            <option>Low</option>
+          </select>
+        </div>
+        <div class="board">
+          @for (column of board(); track column.name) {
+            <section class="lane">
+              <h3>{{ column.name }} · {{ column.items.length }}</h3>
+              @for (t of column.items; track t.id) {
+                <article>
+                  <div class="rowline">
+                    <small [class.warn]="t.priority === 'High'">{{ t.priority }}</small><small
+                      [class.warn]="late(t)"
+                      >{{ t.due }}</small
+                    >
+                  </div>
+                  <h3>{{ t.title }}</h3>
+                  <p class="muted">{{ t.person }}</p>
+                  @for (item of t.checklist; track item.id) {
+                    <label class="step"
+                      ><input
+                        type="checkbox"
+                        [checked]="item.done"
+                        [disabled]="busy() || t.status === 'Done'"
+                        (change)="
+                          run(service.check(t, item.id, !item.done), 'Checklist updated');
+                          $any($event.target).checked = item.done
+                        "
+                      />
+                      <span [class.checked]="item.done">{{ item.text }}</span>
+                    </label>
+                  }
+                  <select
+                    [attr.aria-label]="'Move ' + t.title"
+                    [value]="t.status"
+                    [disabled]="busy()"
+                    (change)="
+                      run(service.transition('tasks', t, $any($event.target).value), 'Task moved');
+                      $any($event.target).value = t.status
+                    "
+                  >
+                    @for (status of columns; track status) {
+                      <option [selected]="status === t.status">{{ status }}</option>
+                    }
+                  </select>
+                </article>
+              } @empty {
+                <p class="muted">No tasks here</p>
+              }
+            </section>
+          }
+        </div>
+      }
+      @case ('Attendance') {
+        <div class="panel rowline">
+          <div>
+            <h3>My shift · {{ w.clock }}</h3>
+            <small>One shift per company day</small>
+          </div>
+          @if (w.clock !== 'Complete') {
+            <button
+              class="primary"
+              [disabled]="busy()"
+              (click)="
+                run(service.clock(w.clock === 'Ready' ? 'in' : 'out'), 'Attendance recorded')
+              "
+            >
+              {{ w.clock === 'Ready' ? 'Clock in' : 'Clock out' }}
+            </button>
+          }
+        </div>
+        @for (s of w.shifts; track s.id) {
+          <article class="rowline">
+            <div>
+              <b>{{ s.person }}</b>
+              <p>{{ s.date }}</p>
+            </div>
+            <span>{{ time(s.start) }} — {{ s.end ? time(s.end) : 'Working' }}</span>
+            <strong>{{ s.end ? duration(s.minutes) : 'Open shift' }}</strong>
+          </article>
+        } @empty {
+          <p>No attendance recorded.</p>
+        }
+      }
+      @case ('Leave') {
+        <form
+          class="panel"
+          (ngSubmit)="run(service.requestLeave(leave), 'Request submitted')"
+          ngNativeValidate
+        >
+          <label class="grow"
+            >Leave type<select name="category" [(ngModel)]="leave.category">
+              <option>Annual</option>
+              <option>Personal</option>
+              <option>Sick</option>
+            </select></label
+          >
+          <label
+            >From<input type="date" [min]="w.today" required name="from" [(ngModel)]="leave.from"
+          /></label>
+          <label
+            >Through<input type="date" [min]="leave.from" required name="to" [(ngModel)]="leave.to"
+          /></label>
+          <button class="primary" [disabled]="busy()">Request leave</button>
+        </form>
+        <p class="muted">
+          Requests are for you. Holidays and non-working days are excluded. Another reviewer must
+          approve your request.
+        </p>
+        @for (l of w.leaves; track l.id) {
+          <article class="rowline">
+            <div>
+              <b>{{ l.person }} · {{ l.category }}</b>
+              <p>{{ l.from }} — {{ l.to }} · {{ l.days }} workdays</p>
+            </div>
+            <div class="actions">
+              <strong>{{ l.status }}</strong>
+              @if (l.status === 'Pending') {
+                @if (l.owner === auth.user()?.id) {
+                  <button
+                    [disabled]="busy()"
+                    (click)="run(service.transition('leave', l, 'Cancelled'), 'Request cancelled')"
+                  >
+                    Cancel request
+                  </button>
+                } @else if (w.manager) {
+                  <button
+                    class="primary"
+                    [disabled]="busy()"
+                    (click)="run(service.transition('leave', l, 'Approved'), 'Approved')"
+                  >
+                    Approve
+                  </button>
+                  <button
+                    [disabled]="busy()"
+                    (click)="run(service.transition('leave', l, 'Rejected'), 'Rejected')"
+                  >
+                    Reject
+                  </button>
+                }
+              }
+            </div>
+          </article>
+        } @empty {
+          <p>No leave requests.</p>
+        }
+      }
+      @case ('Holidays') {
+        @if (w.manager) {
+          <form class="panel" (ngSubmit)="addHoliday()" ngNativeValidate>
+            <label class="grow"
+              >Holiday name<input
+                name="name"
+                [(ngModel)]="holiday.name"
+                maxlength="120"
+                required
+                placeholder="Company holiday"
+            /></label>
+            <label>Date<input type="date" name="date" [(ngModel)]="holiday.date" required /></label>
+            <button class="primary" [disabled]="busy() || holiday.name.trim().length < 2">
+              Add holiday
+            </button>
+          </form>
+        }
+        <p class="muted">
+          Company calendar · New requests use the calendar in effect when submitted.
+        </p>
+        @for (h of w.holidays; track h.id) {
+          <article class="rowline">
+            <b>{{ h.name }}</b><span>{{ h.date }}</span>
+            @if (w.manager) {
+              <button [disabled]="busy()" (click)="remove(h)">Remove</button>
+            }
+          </article>
+        } @empty {
+          <p>No company holidays yet.</p>
+        }
+      }
+    }
+  </section>
+  <p class="foot muted">
+    {{ w.team ? 'Company records' : 'My records' }} · Summary and CSV include up to 100 shifts,
+    leave requests and holidays each, plus 200 tasks. Filters apply only to the board.
+  </p>
+} @else if (busy()) {
+  <p role="status">Loading your work…</p>
+}

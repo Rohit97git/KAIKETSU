@@ -1,0 +1,308 @@
+// Kaiketsu global styles: design tokens, base elements and a small set of
+// layout primitives. Component styling comes from PrimeNG (Aura preset, see
+// core/ui/theme.ts); screen-specific styles live with their component.
+
+:root {
+  --kai-font: 'Inter', 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, 'Noto Sans JP', sans-serif;
+  --kai-font-mono: 'Cascadia Code', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+
+  --kai-page: #f6f7fb;
+  --kai-surface-sunken: #fbfbfe;
+  --kai-border: #e5e7ef;
+  --kai-hover: rgb(15 23 42 / 0.045);
+  --kai-selected: color-mix(in srgb, var(--p-primary-color) 10%, transparent);
+  --kai-text-muted: #475569;
+  --kai-text-subtle: #64748b;
+  --kai-radius: 0.75rem;
+  --kai-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.06);
+
+  color-scheme: light;
+}
+
+:root.kai-dark {
+  --kai-page: #0b0d14;
+  --kai-surface-sunken: #0f121b;
+  --kai-border: #232838;
+  --kai-hover: rgb(255 255 255 / 0.05);
+  --kai-selected: color-mix(in srgb, var(--p-primary-color) 18%, transparent);
+  --kai-text-muted: #cbd5e1;
+  --kai-text-subtle: #8b95a8;
+  --kai-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 15px;
+}
+
+body {
+  margin: 0;
+  font-family: var(--kai-font);
+  line-height: 1.5;
+  color: var(--p-text-color);
+  background: var(--kai-page);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.25;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: 1.5rem;
+}
+
+h2 {
+  font-size: 1.125rem;
+}
+
+h3 {
+  font-size: 1rem;
+}
+
+a {
+  color: var(--p-primary-color);
+}
+
+code,
+.mono {
+  font-family: var(--kai-font-mono);
+  font-size: 0.85em;
+}
+
+// Brand -----------------------------------------------------------------------
+
+.brand-mark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  color: var(--p-text-color);
+}
+
+.brand-mark__kanji {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--p-primary-color);
+  font-family: 'Noto Sans JP', 'Yu Gothic UI', 'Meiryo', var(--kai-font);
+}
+
+.brand-mark__name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.brand-mark--light {
+  color: #fff;
+
+  .brand-mark__kanji {
+    color: #a5b4fc;
+  }
+}
+
+// Layout primitives -----------------------------------------------------------
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+
+  p {
+    margin: 0.35rem 0 0;
+  }
+}
+
+.page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.card {
+  background: var(--p-content-background);
+  border: 1px solid var(--kai-border);
+  border-radius: var(--kai-radius);
+  box-shadow: var(--kai-shadow);
+}
+
+.card__body {
+  padding: 1.25rem 1.5rem;
+}
+
+.card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--kai-border);
+
+  p {
+    margin: 0.2rem 0 0;
+  }
+}
+
+.card__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--kai-border);
+}
+
+.stack {
+  display: grid;
+  gap: var(--gap, 1rem);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap, 0.75rem);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.muted {
+  color: var(--kai-text-subtle);
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+// Forms -----------------------------------------------------------------------
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  gap: 1.1rem 1.25rem;
+
+  .span-all {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+  align-content: start;
+
+  > label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--kai-text-muted);
+  }
+
+  .hint {
+    font-size: 0.8rem;
+    color: var(--kai-text-subtle);
+  }
+}
+
+.field-error {
+  color: var(--p-red-500);
+  font-size: 0.8rem;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+// Read-only definition lists (profile, company details) -------------------------
+
+.facts {
+  display: grid;
+  grid-template-columns: minmax(8rem, max-content) 1fr;
+  gap: 0.75rem 1.5rem;
+  margin: 0;
+
+  dt {
+    color: var(--kai-text-subtle);
+    font-size: 0.875rem;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 500;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+// PrimeNG adjustments -----------------------------------------------------------
+
+.p-datatable .p-datatable-thead > tr > th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--kai-text-subtle);
+}
+
+.p-datatable .p-datatable-tbody > tr.row-link {
+  cursor: pointer;
+}
+
+.p-password,
+.p-select,
+.p-multiselect,
+.p-autocomplete {
+  width: 100%;
+}
+
+.p-password-input {
+  width: 100%;
+}
+
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--kai-text-subtle);
+
+  > i {
+    font-size: 1.75rem;
+    opacity: 0.7;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

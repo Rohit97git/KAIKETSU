@@ -1,0 +1,106 @@
+<kai-page-header title="Departments" subtitle="Browse teams, their members and department leads.">
+  @if (canEdit) {
+    <p-button label="New department" icon="pi pi-plus" (onClick)="edit()" [disabled]="!rows()" />
+  }
+</kai-page-header>
+@if (error() && !draft) {
+  <p role="alert">{{ error() }}</p>
+  <p-button label="Reload" (onClick)="load()" />
+}
+@if (rows(); as teams) {
+  <div class="teams">
+    @for (team of teams; track team.id) {
+      <section class="card">
+        <div class="bar">
+          <h2>{{ team.name }}</h2>
+          @if (canEdit) {
+            <p-button label="Edit" icon="pi pi-pencil" [text]="true" (onClick)="edit(team)" />
+          }
+        </div>
+        <p class="muted">
+          {{ team.active ? 'Active' : 'Inactive' }} · {{ team.members.length }} members
+        </p>
+        <ul>
+          @for (person of team.members; track person.id) {
+            <li class="bar">
+              {{ person.fullName }}
+              @if (team.lead === person.id) {
+                <strong>Lead</strong>
+              }
+            </li>
+          } @empty {
+            <li class="muted">No members assigned</li>
+          }
+        </ul>
+      </section>
+    } @empty {
+      <section class="card">No departments yet.</section>
+    }
+  </div>
+} @else if (!error()) {
+  <p>Loading departments…</p>
+}
+
+@if (draft; as d) {
+  <p-dialog
+    [header]="d.id ? 'Edit department' : 'New department'"
+    [visible]="true"
+    [modal]="true"
+    [closable]="!busy()"
+    [closeOnEscape]="!busy()"
+    (visibleChange)="draft = null; error.set('')"
+    [style]="{ width: '32rem', maxWidth: '95vw' }"
+  >
+    <div class="editor">
+      <label for="dept">Department name</label>
+      <input id="dept" pInputText [(ngModel)]="d.name" maxlength="100" [disabled]="busy()" />
+      <label><input type="checkbox" [(ngModel)]="d.active" [disabled]="busy()" /> Active</label>
+      <small class="muted"
+        >Inactive departments keep their members. A lead’s access and reporting lines stay
+        unchanged.</small
+      >
+      @if (!busy()) {
+        <label for="person">Add an active employee</label>
+        <kai-user-picker inputId="person" [(value)]="picked" />
+        @if (picked()) {
+          <p-button label="Add member" (onClick)="add(d)" />
+        }
+        <ul>
+          @for (p of d.members; track p.id) {
+            <li class="bar">
+              <label
+                ><input type="radio" name="lead" [(ngModel)]="d.lead" [value]="p.id" />
+                {{ p.fullName }} · Lead</label
+              >
+              <p-button
+                label="Remove"
+                severity="secondary"
+                [text]="true"
+                (onClick)="remove(d, p.id)"
+              />
+            </li>
+          }
+        </ul>
+        @if (d.lead) {
+          <p-button label="Clear lead" [text]="true" (onClick)="d.lead = null" />
+        }
+      }
+      @if (error()) {
+        <p role="alert">{{ error() }}</p>
+      }
+      <div class="bar">
+        <p-button
+          label="Cancel"
+          severity="secondary"
+          [disabled]="busy()"
+          (onClick)="draft = null; error.set('')"
+        />
+        <p-button
+          label="Save department"
+          [loading]="busy()"
+          [disabled]="!!picked() || d.name.trim().length < 2 || busy()"
+          (onClick)="save(d)"
+        />
+      </div></div
+  ></p-dialog>
+}
