@@ -1,0 +1,1343 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "KAIKETSU Operations and sessions",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "paths": {
+    "/auth/sessions": {
+      "get": {
+        "summary": "List sessions",
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "API error"
+          }
+        }
+      }
+    },
+    "/auth/sessions/{sessionId}": {
+      "delete": {
+        "summary": "Revoke session",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "API error"
+          }
+        }
+      }
+    },
+    "/operations/config": {
+      "get": {
+        "summary": "Workspace configuration",
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "API error"
+          }
+        }
+      },
+      "put": {
+        "summary": "Replace configuration on a fresh demo company",
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "API error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[a-fA-F0-9]{6}$"
+                  },
+                  "disabled": {
+                    "maxItems": 35,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "designations",
+                        "employees",
+                        "changes",
+                        "onboarding",
+                        "shifts",
+                        "policies",
+                        "adjustments",
+                        "reviews",
+                        "jobs",
+                        "candidates",
+                        "projects",
+                        "milestones",
+                        "sprints",
+                        "stories",
+                        "bugs",
+                        "timesheets",
+                        "risks",
+                        "leads",
+                        "clients",
+                        "meetings",
+                        "quotes",
+                        "contracts",
+                        "invoices",
+                        "expenses",
+                        "vendors",
+                        "orders",
+                        "budgets",
+                        "payments",
+                        "salaries",
+                        "payroll",
+                        "assets",
+                        "tickets",
+                        "articles",
+                        "documents",
+                        "announcements"
+                      ]
+                    }
+                  },
+                  "rules": {
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "changes",
+                            "adjustments",
+                            "timesheets",
+                            "quotes",
+                            "expenses",
+                            "orders",
+                            "budgets",
+                            "salaries",
+                            "payroll"
+                          ]
+                        },
+                        "roles": {
+                          "minItems": 1,
+                          "maxItems": 4,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "ADMIN",
+                              "HR",
+                              "FINANCE",
+                              "MANAGER"
+                            ]
+                          }
+                        },
+                        "threshold": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1000000000
+                        },
+                        "extra": {
+                          "type": "string",
+                          "enum": [
+                            "ADMIN",
+                            "HR",
+                            "FINANCE",
+                            "MANAGER"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "roles",
+                        "threshold"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "fields": {
+                    "maxItems": 50,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "designations",
+                            "employees",
+                            "changes",
+                            "onboarding",
+                            "shifts",
+                            "policies",
+                            "adjustments",
+                            "reviews",
+                            "jobs",
+                            "candidates",
+                            "projects",
+                            "milestones",
+                            "sprints",
+                            "stories",
+                            "bugs",
+                            "timesheets",
+                            "risks",
+                            "leads",
+                            "clients",
+                            "meetings",
+                            "quotes",
+                            "contracts",
+                            "invoices",
+                            "expenses",
+                            "vendors",
+                            "orders",
+                            "budgets",
+                            "payments",
+                            "salaries",
+                            "payroll",
+                            "assets",
+                            "tickets",
+                            "articles",
+                            "documents",
+                            "announcements"
+                          ]
+                        },
+                        "key": {
+                          "type": "string",
+                          "pattern": "^custom_[a-z0-9_]{1,32}$"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 60
+                        },
+                        "required": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "key",
+                        "label",
+                        "required"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "version",
+                  "name",
+                  "color",
+                  "disabled",
+                  "rules",
+                  "fields"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/operations/reports": {
+      "get": {
+        "summary": "Reports",
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "API error"
+          }
+        }
+      }
+    },
+    "/operations/inbox": {
+      "get": {
+        "summary": "Inbox",
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "API error"
+          }
+        }
+      },
+      "patch": {
+        "summary": "Mark all read",
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "API error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/operations/records/{kind}": {
+      "get": {
+        "summary": "List records",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "designations",
+                "employees",
+                "changes",
+                "onboarding",
+                "shifts",
+                "policies",
+                "adjustments",
+                "reviews",
+                "jobs",
+                "candidates",
+                "projects",
+                "milestones",
+                "sprints",
+                "stories",
+                "bugs",
+                "timesheets",
+                "risks",
+                "leads",
+                "clients",
+                "meetings",
+                "quotes",
+                "contracts",
+                "invoices",
+                "expenses",
+                "vendors",
+                "orders",
+                "budgets",
+                "payments",
+                "salaries",
+                "payroll",
+                "assets",
+                "tickets",
+                "articles",
+                "documents",
+                "announcements"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "API error"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a record",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "designations",
+                "employees",
+                "changes",
+                "onboarding",
+                "shifts",
+                "policies",
+                "adjustments",
+                "reviews",
+                "jobs",
+                "candidates",
+                "projects",
+                "milestones",
+                "sprints",
+                "stories",
+                "bugs",
+                "timesheets",
+                "risks",
+                "leads",
+                "clients",
+                "meetings",
+                "quotes",
+                "contracts",
+                "invoices",
+                "expenses",
+                "vendors",
+                "orders",
+                "budgets",
+                "payments",
+                "salaries",
+                "payroll",
+                "assets",
+                "tickets",
+                "articles",
+                "documents",
+                "announcements"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "API error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 140
+                  },
+                  "description": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 3000
+                  },
+                  "assignee": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[a-f\\d]{24}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "parent": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[a-f\\d]{24}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "values": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "string",
+                      "maxLength": 4000
+                    }
+                  }
+                },
+                "required": [
+                  "title",
+                  "values"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "designations": {
+                  "value": {
+                    "title": "Demo Designations",
+                    "values": {
+                      "grade": "Demo",
+                      "track": "Demo"
+                    }
+                  }
+                },
+                "employees": {
+                  "value": {
+                    "title": "Demo Employee profiles",
+                    "values": {
+                      "joined": "2027-03-05",
+                      "contract": "Permanent",
+                      "skills": "Demo",
+                      "location": "Demo",
+                      "qualification": "Demo",
+                      "emergency": "Demo"
+                    }
+                  }
+                },
+                "changes": {
+                  "value": {
+                    "title": "Demo Employee changes",
+                    "values": {
+                      "change": "Promotion",
+                      "effective": "2027-03-05"
+                    }
+                  }
+                },
+                "onboarding": {
+                  "value": {
+                    "title": "Demo Onboarding & exits",
+                    "values": {
+                      "process": "Onboarding",
+                      "due": "2027-03-05"
+                    }
+                  }
+                },
+                "shifts": {
+                  "value": {
+                    "title": "Demo Shift plans",
+                    "values": {
+                      "start": "2027-03-05",
+                      "end": "2027-03-05",
+                      "opens": "09:00",
+                      "closes": "09:00",
+                      "break": "3"
+                    }
+                  }
+                },
+                "policies": {
+                  "value": {
+                    "title": "Demo Leave policies",
+                    "values": {
+                      "category": "Demo",
+                      "allowance": "3",
+                      "carry": "3",
+                      "effective": "2027-03-05"
+                    }
+                  }
+                },
+                "adjustments": {
+                  "value": {
+                    "title": "Demo Attendance requests",
+                    "values": {
+                      "reason": "Correction",
+                      "day": "2027-03-05",
+                      "hours": "3"
+                    }
+                  }
+                },
+                "reviews": {
+                  "value": {
+                    "title": "Demo Performance reviews",
+                    "values": {
+                      "start": "2027-03-05",
+                      "end": "2027-03-05",
+                      "goals": "Demo",
+                      "rating": "Unrated"
+                    }
+                  }
+                },
+                "jobs": {
+                  "value": {
+                    "title": "Demo Job openings",
+                    "values": {
+                      "location": "Demo",
+                      "positions": "3"
+                    }
+                  }
+                },
+                "candidates": {
+                  "value": {
+                    "title": "Demo Recruitment",
+                    "values": {
+                      "email": "demo@example.com",
+                      "phone": "Demo",
+                      "interview": "2027-03-05",
+                      "skills": "Demo"
+                    }
+                  }
+                },
+                "projects": {
+                  "value": {
+                    "title": "Demo Projects",
+                    "values": {
+                      "start": "2027-03-05",
+                      "end": "2027-03-05",
+                      "priority": "Normal",
+                      "reference": "Demo"
+                    }
+                  }
+                },
+                "milestones": {
+                  "value": {
+                    "title": "Demo Milestones",
+                    "values": {
+                      "due": "2027-03-05"
+                    }
+                  }
+                },
+                "sprints": {
+                  "value": {
+                    "title": "Demo Sprints",
+                    "values": {
+                      "start": "2027-03-05",
+                      "end": "2027-03-05",
+                      "capacity": "3"
+                    }
+                  }
+                },
+                "stories": {
+                  "value": {
+                    "title": "Demo Backlog",
+                    "values": {
+                      "priority": "Normal",
+                      "type": "Story",
+                      "points": "3",
+                      "acceptance": "Demo"
+                    }
+                  }
+                },
+                "bugs": {
+                  "value": {
+                    "title": "Demo Bug tracker",
+                    "values": {
+                      "severity": "Minor",
+                      "priority": "Normal",
+                      "environment": "Demo",
+                      "steps": "QA test",
+                      "expected": "QA test",
+                      "actual": "QA test",
+                      "resolution": "QA test"
+                    }
+                  }
+                },
+                "timesheets": {
+                  "value": {
+                    "title": "Demo Timesheets",
+                    "values": {
+                      "day": "2027-03-05",
+                      "hours": "3",
+                      "billable": "Yes"
+                    }
+                  }
+                },
+                "risks": {
+                  "value": {
+                    "title": "Demo Project risks",
+                    "values": {
+                      "severity": "Minor",
+                      "mitigation": "QA test"
+                    }
+                  }
+                },
+                "leads": {
+                  "value": {
+                    "title": "Demo Sales pipeline",
+                    "values": {
+                      "email": "demo@example.com",
+                      "phone": "Demo",
+                      "amount": "200.50",
+                      "followUp": "2027-03-05"
+                    }
+                  }
+                },
+                "clients": {
+                  "value": {
+                    "title": "Demo Clients",
+                    "values": {
+                      "email": "demo@example.com",
+                      "phone": "Demo",
+                      "contact": "Demo",
+                      "address": "Demo"
+                    }
+                  }
+                },
+                "meetings": {
+                  "value": {
+                    "title": "Demo Meetings & follow-ups",
+                    "values": {
+                      "day": "2027-03-05",
+                      "time": "09:00",
+                      "outcome": "QA test"
+                    }
+                  }
+                },
+                "quotes": {
+                  "value": {
+                    "title": "Demo Quotations",
+                    "values": {
+                      "amount": "200.50",
+                      "expires": "2027-03-05"
+                    }
+                  }
+                },
+                "contracts": {
+                  "value": {
+                    "title": "Demo Contracts",
+                    "values": {
+                      "start": "2027-03-05",
+                      "end": "2027-03-05",
+                      "amount": "200.50"
+                    }
+                  }
+                },
+                "invoices": {
+                  "value": {
+                    "title": "Demo Invoices",
+                    "values": {
+                      "amount": "200.50",
+                      "tax": "200.50",
+                      "due": "2027-03-05",
+                      "reference": "Demo"
+                    }
+                  }
+                },
+                "expenses": {
+                  "value": {
+                    "title": "Demo Expense claims",
+                    "values": {
+                      "amount": "200.50",
+                      "category": "Travel",
+                      "day": "2027-03-05"
+                    }
+                  }
+                },
+                "vendors": {
+                  "value": {
+                    "title": "Demo Vendors",
+                    "values": {
+                      "email": "demo@example.com",
+                      "phone": "Demo"
+                    }
+                  }
+                },
+                "orders": {
+                  "value": {
+                    "title": "Demo Purchase orders",
+                    "values": {
+                      "amount": "200.50",
+                      "due": "2027-03-05"
+                    }
+                  }
+                },
+                "budgets": {
+                  "value": {
+                    "title": "Demo Budgets",
+                    "values": {
+                      "start": "2027-03-05",
+                      "end": "2027-03-05",
+                      "amount": "200.50"
+                    }
+                  }
+                },
+                "payments": {
+                  "value": {
+                    "title": "Demo Payments",
+                    "values": {
+                      "amount": "200.50",
+                      "day": "2027-03-05",
+                      "flow": "Incoming",
+                      "reference": "Demo"
+                    }
+                  }
+                },
+                "salaries": {
+                  "value": {
+                    "title": "Demo Salary structures",
+                    "values": {
+                      "base": "200.50",
+                      "allowance": "200.50",
+                      "deduction": "200.50",
+                      "effective": "2027-03-05"
+                    }
+                  }
+                },
+                "payroll": {
+                  "value": {
+                    "title": "Demo Payroll statements",
+                    "values": {
+                      "start": "2027-03-05",
+                      "end": "2027-03-05",
+                      "base": "200.50",
+                      "allowance": "200.50",
+                      "deduction": "200.50"
+                    }
+                  }
+                },
+                "assets": {
+                  "value": {
+                    "title": "Demo Assets & licenses",
+                    "values": {
+                      "category": "Laptop",
+                      "serial": "Demo",
+                      "expiry": "2027-03-05"
+                    }
+                  }
+                },
+                "tickets": {
+                  "value": {
+                    "title": "Demo Help desk",
+                    "values": {
+                      "priority": "Normal",
+                      "category": "Access"
+                    }
+                  }
+                },
+                "articles": {
+                  "value": {
+                    "title": "Demo Knowledge base",
+                    "values": {
+                      "body": "QA test",
+                      "tags": "Demo"
+                    }
+                  }
+                },
+                "documents": {
+                  "value": {
+                    "title": "Demo Documents",
+                    "values": {
+                      "category": "Demo",
+                      "expiry": "2027-03-05"
+                    }
+                  }
+                },
+                "announcements": {
+                  "value": {
+                    "title": "Demo Announcements",
+                    "values": {
+                      "body": "QA test"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/operations/records/{kind}/{recordId}": {
+      "get": {
+        "summary": "Read record",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "designations",
+                "employees",
+                "changes",
+                "onboarding",
+                "shifts",
+                "policies",
+                "adjustments",
+                "reviews",
+                "jobs",
+                "candidates",
+                "projects",
+                "milestones",
+                "sprints",
+                "stories",
+                "bugs",
+                "timesheets",
+                "risks",
+                "leads",
+                "clients",
+                "meetings",
+                "quotes",
+                "contracts",
+                "invoices",
+                "expenses",
+                "vendors",
+                "orders",
+                "budgets",
+                "payments",
+                "salaries",
+                "payroll",
+                "assets",
+                "tickets",
+                "articles",
+                "documents",
+                "announcements"
+              ]
+            }
+          },
+          {
+            "in": "path",
+            "name": "recordId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "API error"
+          }
+        }
+      },
+      "put": {
+        "summary": "Update demo project",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "designations",
+                "employees",
+                "changes",
+                "onboarding",
+                "shifts",
+                "policies",
+                "adjustments",
+                "reviews",
+                "jobs",
+                "candidates",
+                "projects",
+                "milestones",
+                "sprints",
+                "stories",
+                "bugs",
+                "timesheets",
+                "risks",
+                "leads",
+                "clients",
+                "meetings",
+                "quotes",
+                "contracts",
+                "invoices",
+                "expenses",
+                "vendors",
+                "orders",
+                "budgets",
+                "payments",
+                "salaries",
+                "payroll",
+                "assets",
+                "tickets",
+                "articles",
+                "documents",
+                "announcements"
+              ]
+            }
+          },
+          {
+            "in": "path",
+            "name": "recordId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "API error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 140
+                  },
+                  "description": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 3000
+                  },
+                  "assignee": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[a-f\\d]{24}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "parent": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[a-f\\d]{24}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "values": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "string",
+                      "maxLength": 4000
+                    }
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "title",
+                  "values",
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/operations/records/{kind}/{recordId}/actions": {
+      "post": {
+        "summary": "Comment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "designations",
+                "employees",
+                "changes",
+                "onboarding",
+                "shifts",
+                "policies",
+                "adjustments",
+                "reviews",
+                "jobs",
+                "candidates",
+                "projects",
+                "milestones",
+                "sprints",
+                "stories",
+                "bugs",
+                "timesheets",
+                "risks",
+                "leads",
+                "clients",
+                "meetings",
+                "quotes",
+                "contracts",
+                "invoices",
+                "expenses",
+                "vendors",
+                "orders",
+                "budgets",
+                "payments",
+                "salaries",
+                "payroll",
+                "assets",
+                "tickets",
+                "articles",
+                "documents",
+                "announcements"
+              ]
+            }
+          },
+          {
+            "in": "path",
+            "name": "recordId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "API error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "action": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "note": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 1500
+                  }
+                },
+                "required": [
+                  "version",
+                  "action"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/operations/records/{kind}/{recordId}/file": {
+      "get": {
+        "summary": "Download attachment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "designations",
+                "employees",
+                "changes",
+                "onboarding",
+                "shifts",
+                "policies",
+                "adjustments",
+                "reviews",
+                "jobs",
+                "candidates",
+                "projects",
+                "milestones",
+                "sprints",
+                "stories",
+                "bugs",
+                "timesheets",
+                "risks",
+                "leads",
+                "clients",
+                "meetings",
+                "quotes",
+                "contracts",
+                "invoices",
+                "expenses",
+                "vendors",
+                "orders",
+                "budgets",
+                "payments",
+                "salaries",
+                "payroll",
+                "assets",
+                "tickets",
+                "articles",
+                "documents",
+                "announcements"
+              ]
+            }
+          },
+          {
+            "in": "path",
+            "name": "recordId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "API error"
+          }
+        }
+      },
+      "put": {
+        "summary": "Upload attachment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "designations",
+                "employees",
+                "changes",
+                "onboarding",
+                "shifts",
+                "policies",
+                "adjustments",
+                "reviews",
+                "jobs",
+                "candidates",
+                "projects",
+                "milestones",
+                "sprints",
+                "stories",
+                "bugs",
+                "timesheets",
+                "risks",
+                "leads",
+                "clients",
+                "meetings",
+                "quotes",
+                "contracts",
+                "invoices",
+                "expenses",
+                "vendors",
+                "orders",
+                "budgets",
+                "payments",
+                "salaries",
+                "payroll",
+                "assets",
+                "tickets",
+                "articles",
+                "documents",
+                "announcements"
+              ]
+            }
+          },
+          {
+            "in": "path",
+            "name": "recordId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "required": true,
+            "name": "name",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "required": true,
+            "name": "version",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "API error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

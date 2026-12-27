@@ -32,24 +32,13 @@ const seedSystemRoles = async () => {
 const listPermissions = () =>
   Object.entries(PERMISSIONS).map(([key, { description, scopes }]) => ({ key, description, scopes }));
 
-const summaries = new Map();
-function directoryEntry(role, count) {
-  const key = JSON.stringify([String(role.company), role.key, role.__v]);
-  if (!summaries.has(key)) {
-    if (summaries.size >= 128) summaries.delete(summaries.keys().next().value);
-    const { id, name, description } = toRoleResponse(role);
-    summaries.set(key, { id, name, description });
-  }
-  return { ...toRoleResponse(role, count), ...summaries.get(key) };
-}
-
 const listRoles = async () => {
   const [roles, counts] = await Promise.all([
     Role.find().sort({ isSystem: -1, name: 1 }),
     User.aggregate([{ $unwind: "$roles" }, { $group: { _id: "$roles", count: { $sum: 1 } } }]),
   ]);
   const countByRole = new Map(counts.map((c) => [String(c._id), c.count]));
-  return roles.map((role) => directoryEntry(role, countByRole.get(role._id) ?? 0));
+  return roles.map((role) => toRoleResponse(role, countByRole.get(String(role._id)) ?? 0));
 };
 
 const findRole = async (roleId) => {

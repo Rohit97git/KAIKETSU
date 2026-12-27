@@ -13,6 +13,8 @@ export interface Shift extends Owned {
   start: string;
   end: string | null;
   minutes: number;
+  breakMinutes: number;
+  paused: boolean;
 }
 export interface Holiday extends Row {
   name: string;
@@ -37,7 +39,7 @@ export interface Workspace {
   timezone: string;
   manager: boolean;
   team: boolean;
-  clock: 'Ready' | 'Working' | 'Complete';
+  clock: 'Ready' | 'Working' | 'On break' | 'Complete';
   shifts: Shift[];
   holidays: Holiday[];
   leaves: Leave[];
@@ -50,7 +52,7 @@ export class WorkService {
   load(team: boolean) {
     return this.api.get<Workspace>('/work', { team });
   }
-  clock(action: 'in' | 'out') {
+  clock(action: 'in' | 'out' | 'break' | 'resume') {
     return this.api.post('/work/attendance', { action });
   }
   requestLeave(data: Pick<Leave, 'category' | 'from' | 'to'>) {

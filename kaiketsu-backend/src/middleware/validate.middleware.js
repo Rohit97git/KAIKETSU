@@ -20,7 +20,7 @@ export const validate = (schemas) => (req, res, next) => {
       req.valid[part] = result.data;
     } else {
       for (const issue of result.error.issues) {
-        issues.push({ location: part, path: issue.path.slice(1).join("."), message: issue.message });
+        issues.push({ location: part, path: issue.path.join("."), message: issue.message });
       }
     }
   }

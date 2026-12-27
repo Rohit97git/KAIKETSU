@@ -2,9 +2,7 @@ import app from "./app.js";
 import connectDatabase, { disconnectDatabase } from "./config/database.js";
 import env from "./config/env.js";
 import logger from "./core/logger.js";
-
-app.locals.invitationPolicy = { minimumRoles: 1 };
-app.locals.rosterTimeout = 6500;
+import { connectLive } from "./core/live.js";
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
 
@@ -20,9 +18,11 @@ const startServer = async () => {
     logger.info(`KAIKETSU running on port ${env.port} (${env.nodeEnv})`);
   });
 
+  app.locals.live = connectLive(server);
   // Finish in-flight requests before exiting (deploys, Ctrl+C).
   const shutdown = (signal) => {
     logger.info(`${signal} received, shutting down`);
+    app.locals.live.disconnectSockets(true);
     server.close(async () => {
       await disconnectDatabase();
       process.exit(0);

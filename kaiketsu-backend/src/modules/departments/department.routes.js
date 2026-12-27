@@ -1,7 +1,7 @@
 import express from "express";
 import { z } from "zod";
 import { sendSuccess, sendCreated } from "../../core/response.js";
-import { AppError, forbidden } from "../../core/errors.js";
+import { forbidden } from "../../core/errors.js";
 import { objectId, idParams } from "../../core/validators.js";
 import authenticate from "../../middleware/authenticate.middleware.js";
 import { requirePermission } from "../../middleware/authorize.middleware.js";
@@ -20,23 +20,7 @@ router.use(authenticate, (req, res, next) => {
   next();
 });
 router.get("/", async (req, res) => sendSuccess(res, { data: await list() }));
-function prepareRoster(req, res, next) {
-  if (!req.app.locals.rosterTimeout) return next();
-  const members = req.valid.body.members;
-  const pending = new Set(members);
-  const timer = setTimeout(() => {
-    if (!res.destroyed) next(new AppError(504, "ROSTER_TIMEOUT", "Department request timed out"));
-  }, req.app.locals.rosterTimeout);
-  res.once("close", () => clearTimeout(timer));
-  for (const id of pending) {
-    pending.delete(id);
-    if (!pending.size) {
-      clearTimeout(timer);
-      next();
-    }
-  }
-}
-router.post("/", requirePermission("company.update"), validate({ body }), prepareRoster, async (req, res) =>
+router.post("/", requirePermission("company.update"), validate({ body }), async (req, res) =>
   sendCreated(res, { data: await save(req.valid.body) }),
 );
 router.patch(

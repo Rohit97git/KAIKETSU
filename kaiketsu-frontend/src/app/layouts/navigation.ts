@@ -20,6 +20,7 @@ const NAVIGATION: NavGroup[] = [
     items: [
       { label: 'Dashboard', icon: 'pi pi-home', route: '/', exact: true },
       { label: 'Work hub', icon: 'pi pi-briefcase', route: '/work' },
+      { label: 'Operations', icon: 'pi pi-th-large', route: '/operations' },
     ],
   },
   {

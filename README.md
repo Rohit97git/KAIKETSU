@@ -141,7 +141,7 @@ Use GET or POST on `/api/v1/departments` and PATCH on `/api/v1/departments/:id`.
 
 ## Work hub
 
-Open [Work hub](http://localhost:4200/work) after signing in. The usual Angular and Express commands run all modules. Use demo records only. Intentional debugging exercises are included in the main source and builds.
+Open [Work hub](http://localhost:4200/work) after signing in. The usual Angular and Express commands run all modules. Use demo records only.
 
 | Area | Workflow |
 | --- | --- |
@@ -155,17 +155,8 @@ All active users have a personal view. The HR system role and holders of company
 
 Both Postman collections include a Work hub folder. Log in, set future dates, then send individual requests. For another employee's pending request, copy its ID and version from Company records into workReviewId and workReviewVersion.
 
-### Debugging checklist
+Breaks can be started during a shift. Resume before clocking out. Completed hours exclude breaks.
 
-| ID | User report | Expected result |
-| --- | --- | --- |
-| BUG-25 | Searching for a task with different capitalization misses it. | Matching titles and people appear regardless of case. |
-| BUG-26 | An unfinished task due today increases the overdue total. | The total includes only unfinished tasks due before today. |
-| BUG-27 | The hours summary misses time on shifts lasting over an hour. | The summary agrees with the sum of completed shift durations. |
-| BUG-28 | Approved leave still contributes to the pending total. | Only undecided requests count. |
-| BUG-29 | With multiple upcoming holidays, the overview shows a later date first. | The next holiday is the earliest upcoming date. |
+## Operations
 
-## Roadmap
-
-See `ProjectNotes/解決 KAIKETSU.md`. Foundation (auth, company, RBAC, users, audit) is in place,
-backend and frontend, including departments. Phase 2 covers HR operations.
+See the [workspace guide](OPERATIONS.md) for business modules, approvals, API examples, Docker Compose and current limitations.

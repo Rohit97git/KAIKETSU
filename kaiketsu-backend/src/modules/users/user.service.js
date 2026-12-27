@@ -105,7 +105,7 @@ const listUsers = async (auth, scope, query) => {
     conditions.push({ roles: role?._id ?? null });
   }
   if (query.search) {
-    const pattern = new RegExp(escapeRegex(query.search));
+    const pattern = new RegExp(escapeRegex(query.search), "i");
     conditions.push({
       $or: [{ firstName: pattern }, { lastName: pattern }, { email: pattern }, { employeeCode: pattern }],
     });
@@ -116,7 +116,7 @@ const listUsers = async (auth, scope, query) => {
   const [items, total] = await Promise.all([
     User.find(filter)
       .sort(sort)
-      .skip(Math.floor((query.page - 1) / 2) * query.limit)
+      .skip((query.page - 1) * query.limit)
       .limit(query.limit)
       .populate("roles", "key name"),
     User.countDocuments(filter),
@@ -130,17 +130,12 @@ const listUsers = async (auth, scope, query) => {
 
 const getUser = async (auth, scope, userId) => toUserResponse(await findUserInScope(auth, scope, userId));
 
-const persistProfile = (user, changes) =>
-  withTransaction(async () => {
-    Object.assign(user, changes);
-    await user.save();
-  });
-
 const updateProfile = async (auth, scope, userId, changes) =>
   withTransaction(async () => {
     const user = await findUserInScope(auth, scope, userId);
     const before = toUserAuditSnapshot(user);
-    await persistProfile(user, changes);
+    Object.assign(user, changes);
+    await user.save();
 
     await auditService.record({
       action: "user.updated",

@@ -100,6 +100,15 @@
     </p-tabpanel>
 
     <p-tabpanel value="history">
+      <section class="card" style="margin-bottom:1rem">
+        <div class="card__header"><h2>Active devices</h2><p-button label="Refresh" [text]="true" (onClick)="loadSessions()" /></div>
+        @for(session of sessions();track session.id){
+          <div class="card__body row" style="justify-content:space-between;flex-wrap:wrap">
+            <div>{{device(session.device)}} · {{session.ip}}<div class="muted small">Last refresh {{session.lastRefresh | kaiDate:true}}</div></div>
+            @if(session.current){<span>This device</span>}@else{<p-button label="Sign out" severity="secondary" (onClick)="revoke(session.id)" />}
+          </div>
+        }
+      </section>
       <section class="card">
         <div class="card__header">
           <div>

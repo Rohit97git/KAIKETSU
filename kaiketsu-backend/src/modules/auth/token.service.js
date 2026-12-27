@@ -15,8 +15,8 @@ const ISSUER = "kaiketsu-api";
 const AUDIENCE = "kaiketsu-app";
 
 // Access token claims: sub = user id, cid = company id, tv = tokenVersion.
-const signAccessToken = (user) =>
-  jwt.sign({ cid: String(user.company), tv: user.tokenVersion }, env.jwtSecret, {
+const signAccessToken = (user, sid) =>
+  jwt.sign({ cid: String(user.company), tv: user.tokenVersion, sid }, env.jwtSecret, {
     algorithm: ALGORITHM,
     expiresIn: env.jwtAccessExpiresIn,
     subject: String(user._id),
@@ -46,10 +46,10 @@ const issueRefreshToken = async (user, family = randomId()) => {
   return { token, expiresAt };
 };
 
-const issueSession = async (user) => ({
-  accessToken: signAccessToken(user),
-  refresh: await issueRefreshToken(user),
-});
+const issueSession = async (user) => {
+  const family = randomId();
+  return { accessToken: signAccessToken(user, family), refresh: await issueRefreshToken(user, family) };
+};
 
 const revokeFamily = (family, reason) =>
   RefreshToken.updateMany({ family, revokedAt: null }, { revokedAt: new Date(), revokedReason: reason });
@@ -107,7 +107,7 @@ const rotateRefreshToken = async (rawToken) => {
 
   return {
     user,
-    accessToken: signAccessToken(user),
+    accessToken: signAccessToken(user, current.family),
     refresh: await issueRefreshToken(user, current.family),
   };
 };

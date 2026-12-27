@@ -22,7 +22,7 @@ export const buildSort = (sort, allowedFields, fallback = { createdAt: -1 }) => 
     if (!allowedFields.includes(field)) {
       throw badRequest(`Cannot sort by "${field}". Allowed: ${allowedFields.join(", ")}`);
     }
-    result[field] = descending ? 1 : -1;
+    result[field] = descending ? -1 : 1;
   }
   // Tie-breaker so pages are stable when the sort field has duplicates.
   result._id = 1;
@@ -38,7 +38,7 @@ export const paginate = async (model, filter, { page, limit, sort }, mapItem = (
   return {
     items: items.map(mapItem),
     meta: {
-      pagination: { page, limit, total, totalPages: Math.floor(total / limit) },
+      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
     },
   };
 };

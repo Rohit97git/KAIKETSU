@@ -1,0 +1,630 @@
+@if (error()) {
+  <p role="alert">{{ error() }} <button (click)="init()">Retry</button></p>
+}
+@if (config(); as c) {
+  <div class="workspace" [style.--accent]="c.color">
+    <header>
+      <div>
+        <small>COMPANY WORKSPACE</small>
+        <h1>{{ c.name }}</h1>
+      </div>
+      <div class="tools">
+        <button (click)="reports()"><i class="pi pi-chart-bar"></i> Reports</button>
+        <button (click)="refreshInbox(); panel.set('inbox')">
+          <i class="pi pi-bell"></i> Inbox · {{ inbox().unread }}
+        </button>
+        @if (c.admin) {
+          <button (click)="settings()"><i class="pi pi-cog"></i> Configure</button>
+        }
+      </div>
+    </header>
+    <div class="split">
+      <aside>
+        <input
+          type="search"
+          aria-label="Find a module"
+          placeholder="Find a module"
+          [ngModel]="searchModules()"
+          (ngModelChange)="searchModules.set($event)"
+        />
+        @for (group of groups(); track group.area) {
+          <details [open]="group.area === spec()?.area || !!searchModules()">
+            <summary>
+              {{ group.area }} <small>{{ group.modules.length }}</small>
+            </summary>
+            @for (m of group.modules; track m.key) {
+              <a
+                routerLink="/operations"
+                [queryParams]="{ module: m.key }"
+                [class.current]="kind() === m.key"
+                >{{ m.label }}</a
+              >
+            }
+          </details>
+        }
+      </aside>
+      <main>
+        @if (spec(); as s) {
+          <header>
+            <div>
+              <small>{{ s.area }}</small>
+              <h2>{{ s.label }}</h2>
+            </div>
+            <div class="tools">
+              <button (click)="load(page)" aria-label="Refresh records">
+                <i class="pi pi-refresh"></i>
+              </button>
+              @if (s.create) {
+                <button class="primary" (click)="edit()">
+                  <i class="pi pi-plus"></i> New record
+                </button>
+              }
+            </div>
+          </header>
+          <form class="tools filters" (ngSubmit)="load()">
+            <input
+              type="search"
+              name="search"
+              [(ngModel)]="q"
+              placeholder="Search title, code or notes"
+              aria-label="Search records"
+            />
+            <select name="view" [(ngModel)]="view" (change)="load()" aria-label="View">
+              <option value="active">All available</option>
+              <option value="mine">My records</option>
+              @if (s.approval) {
+                <option value="review">Needs my review</option>
+              }
+              @if (s.manager) {
+                <option value="archived">Archived</option>
+              }
+            </select>
+            <select name="state" [(ngModel)]="state" (change)="load()" aria-label="Status">
+              <option value="">All statuses</option>
+              @for (st of s.states; track st) {
+                <option>{{ st }}</option>
+              }
+            </select>
+            <select name="sort" aria-label="Sort by" [(ngModel)]="sort" (change)="load()">
+              <option value="updatedAt">Last updated</option>
+              <option value="code">Reference</option>
+              <option value="title">Title</option>
+              <option value="state">Status</option>
+              <option value="createdAt">Created</option>
+            </select>
+            <button
+              type="button"
+              (click)="direction = direction === 'asc' ? 'desc' : 'asc'; load()"
+              aria-label="Reverse order"
+            >
+              <i
+                [class]="direction === 'asc' ? 'pi pi-sort-amount-up' : 'pi pi-sort-amount-down'"
+              ></i>
+            </button>
+            <button type="submit">Search</button
+            ><button type="button" (click)="saveFilter()">Save view</button
+            ><button type="button" (click)="clear()">Reset</button>
+          </form>
+          @if (parent) {
+            <p>Showing linked records only. <button (click)="clear()">Show all</button></p>
+          }
+          @if (loading()) {
+            <p role="status">Loading {{ s.label }}…</p>
+          } @else if (result(); as r) {
+            <div class="summary">
+              <div>
+                <small>Matching records</small>
+                <h2>{{ r.total }}</h2>
+              </div>
+              @for (group of r.totals | keyvalue; track group.key) {
+                <div>
+                  <small>Combined value · {{ group.key }}</small>
+                  <h3>{{ money(group.value, group.key) }}</h3>
+                </div>
+              }
+              @for (group of r.counts | keyvalue; track group.key) {
+                <div>
+                  <small>{{ group.key }}</small><b>{{ group.value }}</b
+                  ><meter min="0" [max]="r.total" [value]="group.value"></meter>
+                </div>
+              }
+            </div>
+            <header>
+              <small>Page {{ page }} of {{ r.totalPages || 1 }}</small>
+              <div class="tools">
+                <button (click)="board = !board">{{ board ? 'Table' : 'Board' }}</button>
+                <button (click)="export()" [disabled]="!r.total">Export page</button>
+                @if (s.create) {
+                  <button (click)="pendingRows.set([]); importMessage.set(''); panel.set('import')">
+                    Import CSV
+                  </button>
+                }
+              </div>
+            </header>
+            @if (!r.total) {
+              <div class="empty">
+                <i class="pi pi-folder-open"></i>
+                <h3>No matching records</h3>
+                <p>
+                  {{
+                    s.create
+                      ? 'Create a record or reset your filters.'
+                      : 'Records will appear here when available.'
+                  }}
+                </p>
+              </div>
+            } @else if (board) {
+              <div class="lanes">
+                @for (st of s.states; track st) {
+                  <section (dragover)="$event.preventDefault()" (drop)="drop($event, st)">
+                    <h3>{{ st }}</h3>
+                    @for (row of r.items; track row.id) {
+                      @if (row.state === st) {
+                        <button
+                          (click)="open(row.id)"
+                          [draggable]="!s.approval && row.actions.length > 0"
+                          (dragstart)="dragging = row"
+                          (dragend)="dragging = null"
+                        >
+                          <small>{{ row.code }}</small><b>{{ row.title }}</b
+                          >{{ member(row.assignee) }}
+                        </button>
+                      }
+                    }
+                  </section>
+                }
+              </div>
+            } @else {
+              <div class="scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Record</th>
+                      <th>Stage</th>
+                      <th>Assigned to</th>
+                      <th>Updated</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (row of r.items; track row.id) {
+                      <tr>
+                        <td>
+                          <button class="link" (click)="open(row.id)">{{ row.title }}</button><small
+                            >{{ row.code }}
+                            @if (row.currency && row.totalMinor !== null) {
+                              · {{ money(row.totalMinor, row.currency) }}
+                            }
+                          </small>
+                        </td>
+                        <td>
+                          <span class="tag">{{ row.state }}</span>
+                          @if (row.reviewer) {
+                            <small>Next · {{ row.reviewer }}</small>
+                          }
+                        </td>
+                        <td>{{ member(row.assignee) }}</td>
+                        <td>{{ row.updatedAt | date: 'dd MMM y' }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+            <footer class="tools">
+              <select aria-label="Rows per page" [(ngModel)]="limit" (change)="load()">
+                @for (n of [10, 20, 50, 100]; track n) {
+                  <option [ngValue]="n">{{ n }} rows</option>
+                }
+              </select>
+              <button [disabled]="page <= 1" (click)="load(page - 1)">Previous</button>
+              <button [disabled]="page >= r.totalPages" (click)="load(page + 1)">Next</button>
+            </footer>
+          }
+        } @else {
+          <p>No enabled modules are available for your account.</p>
+        }
+      </main>
+    </div>
+
+    <p-dialog
+      [visible]="!!panel()"
+      (visibleChange)="!$event && panel.set('')"
+      [modal]="true"
+      [closable]="!saving()"
+      [closeOnEscape]="!saving()"
+      [style]="{ width: '46rem', maxWidth: '95vw' }"
+      [header]="
+        panel() === 'reports'
+          ? 'Operational reports'
+          : panel() === 'import'
+            ? 'Import ' + spec()?.label
+            : panel() === 'settings'
+              ? 'Workspace settings'
+              : panel() === 'inbox'
+                ? 'Notifications'
+                : panel() === 'edit'
+                  ? (selected() ? 'Edit record' : 'New record') + ' · ' + spec()?.label
+                  : (selected()?.code ?? '')
+      "
+    >
+      @switch (panel()) {
+        @case ('edit') {
+          @if (spec(); as s) {
+            <form (ngSubmit)="save()" ngNativeValidate class="fields">
+              <label class="wide"
+                >Title<input
+                  name="title"
+                  required
+                  minlength="2"
+                  maxlength="140"
+                  [(ngModel)]="draft.title"
+              /></label>
+              @if (s.manager && c.members.length) {
+                <label
+                  >Assigned employee<select name="assignee" [(ngModel)]="draft.assignee">
+                    <option [ngValue]="null">Unassigned</option>
+                    @for (m of c.members; track m.id) {
+                      <option [value]="m.id">{{ m.name }} · {{ m.code }}</option>
+                    }
+                  </select></label
+                >
+              }
+              @if (s.links.length) {
+                <label
+                  >Related record<select name="parent" [(ngModel)]="draft.parent">
+                    <option [ngValue]="null">None</option>
+                    @for (l of links(); track l.id) {
+                      <option [value]="l.id">{{ l.code }} · {{ l.title }}</option>
+                    }
+                  </select></label
+                >
+              }
+              @for (f of s.fields; track f.key) {
+                <label [class.wide]="f.type === 'long'"
+                  >{{ f.label }}{{ f.required ? ' *' : '' }}
+                  @switch (f.type) {
+                    @case ('choice') {
+                      <select
+                        [name]="f.key"
+                        [attr.name]="f.key"
+                        [(ngModel)]="draft.values[f.key]"
+                        [required]="f.required"
+                      >
+                        <option [ngValue]="undefined">Choose…</option>
+                        @for (opt of f.options; track opt) {
+                          <option>{{ opt }}</option>
+                        }
+                      </select>
+                    }
+                    @case ('long') {
+                      <textarea
+                        [name]="f.key"
+                        [attr.name]="f.key"
+                        rows="3"
+                        [required]="f.required"
+                        maxlength="4000"
+                        [(ngModel)]="draft.values[f.key]"
+                      ></textarea>
+                    }
+                    @default {
+                      <input
+                        [name]="f.key"
+                        [attr.name]="f.key"
+                        [type]="f.type === 'money' || f.type === 'number' ? 'text' : f.type"
+                        [attr.inputmode]="
+                          f.type === 'money' || f.type === 'number' ? 'decimal' : null
+                        "
+                        [required]="f.required"
+                        maxlength="300"
+                        [(ngModel)]="draft.values[f.key]"
+                      />
+                    }
+                  }
+                </label>
+              }
+              <label class="wide"
+                >Notes<textarea
+                  name="description"
+                  maxlength="3000"
+                  rows="3"
+                  [(ngModel)]="draft.description"
+                ></textarea>
+              </label>
+              <div class="tools wide">
+                <button type="button" (click)="panel.set('')">Cancel</button
+                ><button class="primary" [disabled]="saving() || draft.title.trim().length < 2">
+                  Save record
+                </button>
+              </div>
+            </form>
+          }
+        }
+        @case ('detail') {
+          @if (selected(); as row) {
+            <section class="sheet">
+              <header>
+                <h2>{{ row.title }}</h2>
+                <span class="tag">{{ row.state }}</span>
+              </header>
+              <p>{{ row.description }}</p>
+              @if (row.reviewer) {
+                <p>Waiting for {{ row.reviewer }}</p>
+              }
+              @if (row.currency && row.totalMinor !== null) {
+                <h3>
+                  {{ row.kind === 'payroll' || row.kind === 'salaries' ? 'Net pay' : 'Total' }} ·
+                  {{ money(row.totalMinor, row.currency) }}
+                </h3>
+              }
+              <div class="fields">
+                <div><small>Assigned to</small>{{ member(row.assignee) }}</div>
+                <div><small>Created</small>{{ row.createdAt | date: 'medium' }}</div>
+                @for (f of spec()?.fields; track f.key) {
+                  @if (row.values[f.key]) {
+                    <div [class.wide]="f.type === 'long'">
+                      <small>{{ f.label }}</small>{{ row.values[f.key] }}
+                    </div>
+                  }
+                }
+              </div>
+              <div class="tools">
+                @if (row.editable) {
+                  <button (click)="edit(row)">Edit</button>
+                }
+                @if (row.archivable) {
+                  <button (click)="action(row, row.archived ? 'Restore' : 'Archive')">
+                    {{ row.archived ? 'Restore' : 'Archive' }}
+                  </button>
+                }
+                <button (click)="print()">Print</button>
+                @if (row.attachment) {
+                  <button (click)="download(row)">Download {{ row.attachment.name }}</button>
+                }
+              </div>
+              @if (row.editable) {
+                <label
+                  >Attach or replace file · PDF, PNG, JPG, TXT or CSV up to 2 MB
+                  <input
+                    type="file"
+                    #attachment
+                    accept=".pdf,.png,.jpg,.jpeg,.txt,.csv"
+                    (change)="upload(row, attachment)"
+                    [disabled]="saving()"
+                /></label>
+              }
+              <div class="tools">
+                @for (m of c.modules; track m.key) {
+                  @if (m.links.includes(row.kind)) {
+                    <a routerLink="/operations" [queryParams]="{ module: m.key, parent: row.id }"
+                      >{{ m.label }} ↗</a
+                    >
+                  }
+                }
+              </div>
+              @if (row.commentable || row.actions.length) {
+                <label
+                  >Comment or decision note<textarea
+                    [(ngModel)]="note"
+                    rows="2"
+                    maxlength="1500"
+                  ></textarea>
+                </label>
+                <div class="tools">
+                  @if (row.commentable) {
+                    <button (click)="action(row, 'Comment')" [disabled]="!note.trim() || saving()">
+                      Comment
+                    </button>
+                  }
+                  @for (actionName of row.actions; track actionName) {
+                    <button
+                      class="primary"
+                      (click)="action(row, actionName)"
+                      [disabled]="saving() || (actionName === 'Reject' && !note.trim())"
+                    >
+                      {{ actionName }}
+                    </button>
+                  }
+                </div>
+              }
+              <h3>Activity</h3>
+              @for (item of row.activity.slice().reverse(); track $index) {
+                <article>
+                  <b>{{ item.event }}</b> · {{ item.by
+                  }}<small>{{ item.at | date: 'medium' }}</small
+                  >{{ item.note }}
+                </article>
+              }
+            </section>
+          }
+        }
+        @case ('inbox') {
+          <button (click)="read()">Mark all read</button>
+          @for (item of inbox().items; track item.id) {
+            <article>
+              <button class="link" (click)="read(item)">
+                {{ item.readAt ? '' : '● ' }}{{ item.message }}</button
+              ><small>{{ item.createdAt | date: 'medium' }}</small>
+            </article>
+          } @empty {
+            <p>No notifications yet.</p>
+          }
+        }
+        @case ('reports') {
+          <label
+            >Business area<select [ngModel]="reportArea()" (ngModelChange)="reportArea.set($event)">
+              <option value="">All available</option>
+              @for (area of areas(); track area) {
+                <option>{{ area }}</option>
+              }
+            </select></label
+          >
+          <p>
+            All accessible, unarchived records grouped by stage. Amounts use the currency recorded
+            at creation.
+          </p>
+          @for (m of reportRows(); track $index) {
+            <article>
+              <header>
+                <a
+                  routerLink="/operations"
+                  [queryParams]="{ module: m.kind }"
+                  (click)="panel.set('')"
+                  >{{ label(m.kind) }}</a
+                >
+                <b>{{ m.state }} {{ m.flow || '' }} · {{ m.count }}</b>
+              </header>
+              <meter [max]="maxCount()" [value]="m.count"></meter>
+              @if (m.currency) {
+                <strong>{{ money(m.amount, m.currency) }}</strong>
+              }
+              @if (m.hours) {
+                <strong>{{ m.hours }} hours</strong>
+              }
+              @if (m.points) {
+                <strong>{{ m.points }} story points</strong>
+              }
+            </article>
+          } @empty {
+            <p>No records yet</p>
+          }
+        }
+        @case ('import') {
+          <div class="sheet">
+            <button (click)="template()">Download CSV template</button>
+            <p>
+              Use ISO dates and plain decimal amounts. Up to 50 records per import. Rows save
+              individually. On an error, previously saved rows remain.
+            </p>
+            <label
+              >CSV file<input
+                type="file"
+                accept=".csv"
+                #csv
+                [disabled]="saving()"
+                (change)="preview(csv)"
+            /></label>
+            @if (importMessage()) {
+              <p role="alert">{{ importMessage() }}</p>
+            }
+            @if (pendingRows().length) {
+              <button class="primary" [disabled]="saving()" (click)="importRows()">
+                Import {{ pendingRows().length }} records
+              </button>
+              @for (row of pendingRows(); track $index) {
+                <article>{{ row.title }}</article>
+              }
+            }
+          </div>
+        }
+        @case ('settings') {
+          @if (policy; as p) {
+            <section class="sheet">
+              <div class="fields">
+                <label>Workspace name<input [(ngModel)]="p.name" maxlength="60" /></label
+                ><label>Accent<input type="color" [(ngModel)]="p.color" /></label>
+              </div>
+              <details>
+                <summary>Enabled modules</summary>
+                <div class="fields">
+                  @for (m of c.choices; track m.key) {
+                    <label class="inline"
+                      ><input
+                        type="checkbox"
+                        [checked]="!p.disabled.includes(m.key)"
+                        (change)="toggle(m.key)"
+                      />{{ m.label }}</label
+                    >
+                  }
+                </div>
+              </details>
+              <h3>Approval routes</h3>
+              <p>
+                Steps run in order. Each step needs a different reviewer. Administrators can cover a
+                step. The requester cannot approve.
+              </p>
+              @for (rule of p.rules; track $index; let i = $index) {
+                <article>
+                  <div class="tools">
+                    <select aria-label="Approval module" [(ngModel)]="rule.kind">
+                      @for (m of c.choices; track m.key) {
+                        @if (m.approval) {
+                          <option [value]="m.key">{{ m.label }}</option>
+                        }
+                      }
+                    </select>
+                    <button (click)="p.rules.splice(i, 1)">Delete rule</button>
+                  </div>
+                  <div class="tools">
+                    @for (role of rule.roles; track $index; let j = $index) {
+                      <label
+                        >Step {{ j + 1
+                        }}<select [(ngModel)]="rule.roles[j]">
+                          @for (r of c.reviewRoles; track r) {
+                            <option>{{ r }}</option>
+                          }
+                        </select></label
+                      >
+                    }
+                    <button [disabled]="rule.roles.length >= 4" (click)="rule.roles.push('ADMIN')">
+                      Add step
+                    </button>
+                    <button [disabled]="rule.roles.length < 2" (click)="rule.roles.pop()">
+                      Remove last
+                    </button>
+                  </div>
+                  <div class="fields">
+                    <label
+                      >Amount threshold<input type="number" min="0" [(ngModel)]="rule.threshold"
+                    /></label>
+                    <label
+                      >Extra reviewer at threshold<select [(ngModel)]="rule.extra">
+                        <option [ngValue]="undefined">None</option>
+                        @for (r of c.reviewRoles; track r) {
+                          <option>{{ r }}</option>
+                        }
+                      </select></label
+                    >
+                  </div>
+                </article>
+              }
+              <button (click)="addRule()">Add approval rule</button>
+              <h3>Custom fields</h3>
+              @for (f of p.fields; track $index; let i = $index) {
+                <div class="tools">
+                  <select aria-label="Custom field module" [(ngModel)]="f.kind">
+                    @for (m of c.choices; track m.key) {
+                      <option [value]="m.key">{{ m.label }}</option>
+                    }
+                  </select>
+                  <input placeholder="Field label" [(ngModel)]="f.label" /><label class="inline"
+                    ><input type="checkbox" [(ngModel)]="f.required" />Required</label
+                  >
+                  <button (click)="p.fields.splice(i, 1)">Remove</button>
+                </div>
+              }
+              <div class="tools">
+                <button
+                  (click)="
+                    p.fields.push({
+                      kind: kind() || 'projects',
+                      key: 'custom_' + p.fields.length + '_' + now(),
+                      label: '',
+                      required: false,
+                    })
+                  "
+                >
+                  Add field
+                </button>
+                <button class="primary" [disabled]="saving()" (click)="configure()">
+                  Save settings
+                </button>
+              </div>
+            </section>
+          }
+        }
+      }
+    </p-dialog>
+  </div>
+} @else if (!error()) {
+  <p>Loading operations…</p>
+}

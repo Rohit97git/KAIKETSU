@@ -165,7 +165,12 @@
             <h3>My shift · {{ w.clock }}</h3>
             <small>One shift per company day</small>
           </div>
-          @if (w.clock !== 'Complete') {
+          @if (w.clock === 'Working') {
+            <button [disabled]="busy()" (click)="run(service.clock('break'), 'Break started')">Start break</button>
+          }
+          @if (w.clock === 'On break') {
+            <button class="primary" [disabled]="busy()" (click)="run(service.clock('resume'), 'Shift resumed')">Resume shift</button>
+          } @else if (w.clock !== 'Complete') {
             <button
               class="primary"
               [disabled]="busy()"
@@ -183,7 +188,9 @@
               <b>{{ s.person }}</b>
               <p>{{ s.date }}</p>
             </div>
-            <span>{{ time(s.start) }} — {{ s.end ? time(s.end) : 'Working' }}</span>
+            <span>{{ time(s.start) }} — {{ s.end ? time(s.end) : s.paused ? 'On break' : 'Working' }}
+              @if (s.breakMinutes) { <small> · Breaks {{ duration(s.breakMinutes) }}</small> }
+            </span>
             <strong>{{ s.end ? duration(s.minutes) : 'Open shift' }}</strong>
           </article>
         } @empty {

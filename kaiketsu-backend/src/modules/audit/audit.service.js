@@ -37,7 +37,7 @@ const toAuditResponse = (entry) => ({
 
 const list = async (query) => {
   const filter = {};
-  if (query.action) filter.action = new RegExp(`^${escapeRegex(query.action)}$`);
+  if (query.action) filter.action = new RegExp(`^${escapeRegex(query.action)}`);
   if (query.entityType) filter.entityType = query.entityType;
   if (query.entityId) filter.entityId = query.entityId;
   if (query.actor) filter.actor = query.actor;

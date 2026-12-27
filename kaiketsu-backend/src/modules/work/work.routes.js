@@ -14,8 +14,10 @@ const text = z.string().trim().min(2).max(120);
 router.get("/", validate({ query: z.object({ team: z.enum(["true", "false"]).default("false") }) }), async (req, res) =>
   sendSuccess(res, { data: await work.overview(req.auth, { team: req.valid.query.team === "true" }) }),
 );
-router.post("/attendance", validate({ body: z.strictObject({ action: z.enum(["in", "out"]) }) }), async (req, res) =>
-  sendSuccess(res, { data: await work.clock(req.auth, req.valid.body.action) }),
+router.post(
+  "/attendance",
+  validate({ body: z.strictObject({ action: z.enum(["in", "out", "break", "resume"]) }) }),
+  async (req, res) => sendSuccess(res, { data: await work.clock(req.auth, req.valid.body.action) }),
 );
 router.post("/holidays", validate({ body: z.strictObject({ name: text, date: day }) }), async (req, res) =>
   sendCreated(res, { data: await work.holiday(req.auth, req.valid.body) }),

@@ -68,10 +68,10 @@ describe('permissions', () => {
     const labels = (map: Parameters<typeof navigationFor>[0]) =>
       navigationFor(map).flatMap((group) => group.items.map((item) => item.label));
 
-    expect(labels({ 'company.read': 'company', 'users.read': 'own' })).toEqual(['Dashboard', 'Work hub', 'Company', 'My account']);
+    expect(labels({ 'company.read': 'company', 'users.read': 'own' })).toEqual(['Dashboard', 'Work hub', 'Operations', 'Company', 'My account']);
     expect(labels({ 'users.read': 'team' })).toContain('My team');
     expect(labels({ 'users.read': 'team' })).not.toContain('Departments');
-    expect(labels({ 'users.read': 'company', 'audit.read': 'company' })).toEqual(['Dashboard', 'Work hub', 'People', 'Departments', 'Audit log', 'My account']);
+    expect(labels({ 'users.read': 'company', 'audit.read': 'company' })).toEqual(['Dashboard', 'Work hub', 'Operations', 'People', 'Departments', 'Audit log', 'My account']);
   });
 });
 

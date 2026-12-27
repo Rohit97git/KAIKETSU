@@ -174,6 +174,22 @@
       "key": "workReviewVersion",
       "value": "0",
       "type": "string"
+    },
+    {
+      "key": "kind",
+      "value": "projects"
+    },
+    {
+      "key": "recordId",
+      "value": ""
+    },
+    {
+      "key": "recordVersion",
+      "value": "0"
+    },
+    {
+      "key": "sessionId",
+      "value": ""
     }
   ],
   "item": [
@@ -4375,6 +4391,74 @@
           "response": []
         },
         {
+          "name": "Start break",
+          "request": {
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/work/attendance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "work",
+                "attendance"
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"break\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resume shift",
+          "request": {
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/work/attendance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "work",
+                "attendance"
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"resume\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Clock out",
           "request": {
             "url": {
@@ -4855,6 +4939,2149 @@
             }
           ],
           "response": []
+        }
+      ]
+    },
+    {
+      "name": "12 | Operations and sessions",
+      "description": "Run admin login first. Use individual demo requests. Create a record to set kind, id and version. Check version before each change. Set sessionId manually before revoking a login.",
+      "item": [
+        {
+          "name": "List sessions",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/sessions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "sessions"
+              ]
+            },
+            "header": []
+          }
+        },
+        {
+          "name": "Revoke session",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/sessions/{{sessionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "sessions",
+                "{{sessionId}}"
+              ]
+            },
+            "header": []
+          }
+        },
+        {
+          "name": "Workspace configuration",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/config",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "config"
+              ]
+            },
+            "header": []
+          }
+        },
+        {
+          "name": "Replace configuration on a fresh demo company",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/config",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "config"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": 0,\n  \"name\": \"Operations\",\n  \"color\": \"#4f46e5\",\n  \"disabled\": [],\n  \"rules\": [],\n  \"fields\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reports",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "reports"
+              ]
+            },
+            "header": []
+          }
+        },
+        {
+          "name": "Inbox",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/inbox",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "inbox"
+              ]
+            },
+            "header": []
+          }
+        },
+        {
+          "name": "Mark all read",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/inbox",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "inbox"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List records",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/{{kind}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "{{kind}}"
+              ]
+            },
+            "header": []
+          }
+        },
+        {
+          "name": "Create | Designations",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/designations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "designations"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Designations\",\n  \"values\": {\n    \"grade\": \"Demo\",\n    \"track\": \"Demo\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Employee profiles",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/employees",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "employees"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Employee profiles\",\n  \"values\": {\n    \"joined\": \"2027-03-05\",\n    \"contract\": \"Permanent\",\n    \"skills\": \"Demo\",\n    \"location\": \"Demo\",\n    \"qualification\": \"Demo\",\n    \"emergency\": \"Demo\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Employee changes",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/changes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "changes"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Employee changes\",\n  \"values\": {\n    \"change\": \"Promotion\",\n    \"effective\": \"2027-03-05\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Onboarding & exits",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/onboarding",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "onboarding"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Onboarding & exits\",\n  \"values\": {\n    \"process\": \"Onboarding\",\n    \"due\": \"2027-03-05\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Shift plans",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/shifts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "shifts"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Shift plans\",\n  \"values\": {\n    \"start\": \"2027-03-05\",\n    \"end\": \"2027-03-05\",\n    \"opens\": \"09:00\",\n    \"closes\": \"09:00\",\n    \"break\": \"3\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Leave policies",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/policies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "policies"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Leave policies\",\n  \"values\": {\n    \"category\": \"Demo\",\n    \"allowance\": \"3\",\n    \"carry\": \"3\",\n    \"effective\": \"2027-03-05\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Attendance requests",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/adjustments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "adjustments"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Attendance requests\",\n  \"values\": {\n    \"reason\": \"Correction\",\n    \"day\": \"2027-03-05\",\n    \"hours\": \"3\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Performance reviews",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "reviews"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Performance reviews\",\n  \"values\": {\n    \"start\": \"2027-03-05\",\n    \"end\": \"2027-03-05\",\n    \"goals\": \"Demo\",\n    \"rating\": \"Unrated\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Job openings",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "jobs"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Job openings\",\n  \"values\": {\n    \"location\": \"Demo\",\n    \"positions\": \"3\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Recruitment",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/candidates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "candidates"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Recruitment\",\n  \"values\": {\n    \"email\": \"demo@example.com\",\n    \"phone\": \"Demo\",\n    \"interview\": \"2027-03-05\",\n    \"skills\": \"Demo\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Projects",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/projects",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "projects"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Projects\",\n  \"values\": {\n    \"start\": \"2027-03-05\",\n    \"end\": \"2027-03-05\",\n    \"priority\": \"Normal\",\n    \"reference\": \"Demo\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Milestones",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/milestones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "milestones"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Milestones\",\n  \"values\": {\n    \"due\": \"2027-03-05\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Sprints",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/sprints",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "sprints"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Sprints\",\n  \"values\": {\n    \"start\": \"2027-03-05\",\n    \"end\": \"2027-03-05\",\n    \"capacity\": \"3\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Backlog",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/stories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "stories"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Backlog\",\n  \"values\": {\n    \"priority\": \"Normal\",\n    \"type\": \"Story\",\n    \"points\": \"3\",\n    \"acceptance\": \"Demo\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Bug tracker",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/bugs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "bugs"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Bug tracker\",\n  \"values\": {\n    \"severity\": \"Minor\",\n    \"priority\": \"Normal\",\n    \"environment\": \"Demo\",\n    \"steps\": \"QA test\",\n    \"expected\": \"QA test\",\n    \"actual\": \"QA test\",\n    \"resolution\": \"QA test\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Timesheets",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/timesheets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "timesheets"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Timesheets\",\n  \"values\": {\n    \"day\": \"2027-03-05\",\n    \"hours\": \"3\",\n    \"billable\": \"Yes\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Project risks",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/risks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "risks"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Project risks\",\n  \"values\": {\n    \"severity\": \"Minor\",\n    \"mitigation\": \"QA test\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Sales pipeline",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/leads",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "leads"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Sales pipeline\",\n  \"values\": {\n    \"email\": \"demo@example.com\",\n    \"phone\": \"Demo\",\n    \"amount\": \"200.50\",\n    \"followUp\": \"2027-03-05\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Clients",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/clients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "clients"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Clients\",\n  \"values\": {\n    \"email\": \"demo@example.com\",\n    \"phone\": \"Demo\",\n    \"contact\": \"Demo\",\n    \"address\": \"Demo\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Meetings & follow-ups",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/meetings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "meetings"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Meetings & follow-ups\",\n  \"values\": {\n    \"day\": \"2027-03-05\",\n    \"time\": \"09:00\",\n    \"outcome\": \"QA test\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Quotations",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/quotes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "quotes"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Quotations\",\n  \"values\": {\n    \"amount\": \"200.50\",\n    \"expires\": \"2027-03-05\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Contracts",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/contracts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "contracts"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Contracts\",\n  \"values\": {\n    \"start\": \"2027-03-05\",\n    \"end\": \"2027-03-05\",\n    \"amount\": \"200.50\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Invoices",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/invoices",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "invoices"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Invoices\",\n  \"values\": {\n    \"amount\": \"200.50\",\n    \"tax\": \"200.50\",\n    \"due\": \"2027-03-05\",\n    \"reference\": \"Demo\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Expense claims",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/expenses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "expenses"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Expense claims\",\n  \"values\": {\n    \"amount\": \"200.50\",\n    \"category\": \"Travel\",\n    \"day\": \"2027-03-05\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Vendors",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/vendors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "vendors"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Vendors\",\n  \"values\": {\n    \"email\": \"demo@example.com\",\n    \"phone\": \"Demo\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Purchase orders",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "orders"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Purchase orders\",\n  \"values\": {\n    \"amount\": \"200.50\",\n    \"due\": \"2027-03-05\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Budgets",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/budgets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "budgets"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Budgets\",\n  \"values\": {\n    \"start\": \"2027-03-05\",\n    \"end\": \"2027-03-05\",\n    \"amount\": \"200.50\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Payments",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/payments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "payments"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Payments\",\n  \"values\": {\n    \"amount\": \"200.50\",\n    \"day\": \"2027-03-05\",\n    \"flow\": \"Incoming\",\n    \"reference\": \"Demo\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Salary structures",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/salaries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "salaries"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Salary structures\",\n  \"values\": {\n    \"base\": \"200.50\",\n    \"allowance\": \"200.50\",\n    \"deduction\": \"200.50\",\n    \"effective\": \"2027-03-05\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Payroll statements",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/payroll",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "payroll"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Payroll statements\",\n  \"values\": {\n    \"start\": \"2027-03-05\",\n    \"end\": \"2027-03-05\",\n    \"base\": \"200.50\",\n    \"allowance\": \"200.50\",\n    \"deduction\": \"200.50\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Assets & licenses",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/assets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "assets"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Assets & licenses\",\n  \"values\": {\n    \"category\": \"Laptop\",\n    \"serial\": \"Demo\",\n    \"expiry\": \"2027-03-05\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Help desk",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/tickets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "tickets"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Help desk\",\n  \"values\": {\n    \"priority\": \"Normal\",\n    \"category\": \"Access\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Knowledge base",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/articles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "articles"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Knowledge base\",\n  \"values\": {\n    \"body\": \"QA test\",\n    \"tags\": \"Demo\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Documents",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "documents"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Documents\",\n  \"values\": {\n    \"category\": \"Demo\",\n    \"expiry\": \"2027-03-05\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create | Announcements",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/announcements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "announcements"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Announcements\",\n  \"values\": {\n    \"body\": \"QA test\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read record",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/{{kind}}/{{recordId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "{{kind}}",
+                "{{recordId}}"
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update demo project",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/{{kind}}/{{recordId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "{{kind}}",
+                "{{recordId}}"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo Projects\",\n  \"values\": {\n    \"start\": \"2027-03-05\",\n    \"end\": \"2027-03-05\",\n    \"priority\": \"Normal\",\n    \"reference\": \"Demo\"\n  },\n  \"version\": {{recordVersion}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Comment",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/{{kind}}/{{recordId}}/actions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "{{kind}}",
+                "{{recordId}}",
+                "actions"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": {{recordVersion}},\n  \"action\": \"Comment\",\n  \"note\": \"Reviewed scope\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code < 300){",
+                  "const row=pm.response.json().data;",
+                  "pm.collectionVariables.set(\"kind\",row.kind);",
+                  "pm.collectionVariables.set(\"recordId\",row.id);",
+                  "pm.collectionVariables.set(\"recordVersion\",row.version);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Download attachment",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/{{kind}}/{{recordId}}/file",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "{{kind}}",
+                "{{recordId}}",
+                "file"
+              ]
+            },
+            "header": []
+          }
+        },
+        {
+          "name": "Upload attachment",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/operations/records/{{kind}}/{{recordId}}/file?name=demo.txt&version={{recordVersion}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "operations",
+                "records",
+                "{{kind}}",
+                "{{recordId}}",
+                "file"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "demo.txt"
+                },
+                {
+                  "key": "version",
+                  "value": "{{recordVersion}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/octet-stream"
+              }
+            ],
+            "body": {
+              "mode": "file",
+              "file": {
+                "src": null
+              }
+            }
+          }
         }
       ]
     }

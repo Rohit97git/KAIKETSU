@@ -37,8 +37,8 @@ export class WorkPage {
   readonly visibleTasks = computed(() =>
     (this.data()?.tasks ?? []).filter(
       (t) =>
-        (this.priority() === 'All' || this.priority() === t.priority) &&
-        (t.title + ' ' + t.person).includes(this.search().trim()),
+        (this.priority() === 'All' || this.priority() === t.priority || !!this.search().trim()) &&
+        (t.title + ' ' + t.person).toLowerCase().includes(this.search().trim().toLowerCase()),
     ),
   );
   readonly board = computed(() =>
@@ -125,7 +125,7 @@ export class WorkPage {
     }).format(new Date(value));
   }
   duration(minutes: number) {
-    return Math.floor(minutes / 60) + 'h ' + (minutes % 60) + 'm';
+    return Math.round(minutes / 60) + 'h ' + (minutes % 60) + 'm';
   }
   late(task: Task) {
     return task.status !== 'Done' && task.due < this.data()!.today;
@@ -139,10 +139,11 @@ export class WorkPage {
         s.person,
         s.date,
         'Shift',
-        s.end ? 'Complete' : 'Working',
+        s.end ? 'Complete' : s.paused ? 'On break' : 'Working',
         s.minutes,
         'minutes',
       ]),
+      ...w.shifts.filter(s=>s.breakMinutes).map(s=>['Attendance',s.person,s.date,'Breaks',s.paused?'On break':'Complete',s.breakMinutes,'minutes']),
       ...w.leaves.map((l) => ['Leave', l.person, l.from, l.category, l.status, l.days, 'workdays']),
       ...w.tasks.map((t) => ['Tasks', t.person, t.due, t.title, t.status, 1, 'task']),
       ...w.holidays.map((h) => ['Holidays', '', h.date, h.name, 'Scheduled', 1, 'day']),

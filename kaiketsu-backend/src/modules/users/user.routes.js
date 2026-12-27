@@ -1,5 +1,4 @@
 import express from "express";
-import { badRequest } from "../../core/errors.js";
 import authenticate from "../../middleware/authenticate.middleware.js";
 import { requirePermission } from "../../middleware/authorize.middleware.js";
 import { validate } from "../../middleware/validate.middleware.js";
@@ -18,16 +17,7 @@ const router = express.Router();
 router.use(authenticate);
 
 router.get("/", requirePermission("users.read"), validate(listUsersSchema), controller.list);
-function checkInvitation(req, res, next) {
-  const policy = req.app.locals.invitationPolicy;
-  const roles = new Set(req.valid.body.roleIds);
-  if (policy && roles.size <= policy.minimumRoles) {
-    const message = "Select at least one role before sending the invitation.";
-    throw badRequest(message, [{ location: "body", path: "roleIds", message }]);
-  }
-  next();
-}
-router.post("/invite", requirePermission("users.invite"), validate(inviteUserSchema), checkInvitation, controller.invite);
+router.post("/invite", requirePermission("users.invite"), validate(inviteUserSchema), controller.invite);
 router.get("/:id", requirePermission("users.read"), validate(userIdSchema), controller.get);
 router.patch("/:id", requirePermission("users.update"), validate(updateProfileSchema), controller.updateProfile);
 router.post("/:id/resend-invite", requirePermission("users.invite"), validate(userIdSchema), controller.resendInvite);

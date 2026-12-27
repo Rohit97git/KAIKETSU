@@ -3,6 +3,7 @@ import User from "../modules/users/user.model.js";
 import Role from "../modules/rbac/role.model.js";
 import { resolvePermissions } from "../modules/rbac/permissions.js";
 import tokenService from "../modules/auth/token.service.js";
+import { RefreshToken } from "../modules/auth/auth.models.js";
 import { setTenant } from "../core/context.js";
 import { ErrorCodes, forbidden, unauthorized } from "../core/errors.js";
 import { UNSCOPED } from "../core/plugins/tenant.plugin.js";
@@ -39,6 +40,9 @@ const authenticate = async (req, res, next) => {
     throw invalidToken();
   }
 
+  if (!payload.sid || !(await RefreshToken.exists({
+    user: user._id, company: user.company, family: payload.sid, revokedAt: null, expiresAt: { $gt: new Date() }
+  }))) throw invalidToken();
   const company = await Company.findById(user.company);
   if (!company || company.status !== "Active") {
     throw forbidden("Your company account is not active", ErrorCodes.AUTH_COMPANY_INACTIVE);
@@ -48,6 +52,7 @@ const authenticate = async (req, res, next) => {
 
   const roles = await Role.find({ _id: { $in: user.roles } });
   req.auth = {
+    family: payload.sid,
     user,
     company,
     roles,

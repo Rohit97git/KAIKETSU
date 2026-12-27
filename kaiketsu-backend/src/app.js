@@ -14,6 +14,7 @@ import departmentRoutes from "./modules/departments/department.routes.js";
 import rbacRoutes from "./modules/rbac/rbac.routes.js";
 import userRoutes from "./modules/users/user.routes.js";
 import workRoutes from "./modules/work/work.routes.js";
+import operationsRoutes from "./modules/operations/operations.routes.js";
 
 const app = express();
 
@@ -54,6 +55,7 @@ const api = express.Router();
 api.use("/auth", authRoutes);
 api.use("/users", userRoutes);
 api.use("/work", workRoutes);
+api.use("/operations", operationsRoutes);
 api.use("/companies", companyRoutes);
 api.use("/departments", departmentRoutes);
 api.use("/audit-logs", auditRoutes);

@@ -8,6 +8,7 @@ import { TableLazyLoadEvent, TableModule } from 'primeng/table';
 import { Tab, TabList, TabPanel, TabPanels, Tabs } from 'primeng/tabs';
 import { Tag } from 'primeng/tag';
 import { ApiError, ErrorCodes } from '../../core/api/api-error';
+import { ApiService } from '../../core/api/api.service';
 import { LoginHistoryEntry } from '../../core/auth/auth.models';
 import { AuthService } from '../../core/auth/auth.service';
 import { NotifyService } from '../../core/ui/notify.service';
@@ -109,6 +110,19 @@ export class AccountPage {
   protected readonly historyLoading = signal(false);
   protected readonly historyPage = HISTORY_PAGE;
   protected readonly device = describeDevice;
+  private readonly api = inject(ApiService);
+  protected readonly sessions = signal<{id:string;device:string;ip:string;current:boolean;lastRefresh:string}[]>([]);
+  protected loadSessions() {
+    this.api.get<ReturnType<typeof this.sessions>>('/auth/sessions').subscribe({
+      next: rows=>this.sessions.set(rows), error:e=>this.notify.error(e)
+    });
+  }
+  protected async revoke(id:string) {
+    if(!await this.notify.confirm({header:'Sign out this device?',message:'It will need to sign in again.',acceptLabel:'Sign out'})) return;
+    this.api.delete('/auth/sessions/'+id).subscribe({
+      next:()=>{this.loadSessions();this.notify.success('Device signed out.')},error:e=>this.notify.error(e)
+    });
+  }
 
   saveProfile(): void {
     if (this.profileForm.invalid) {
@@ -181,6 +195,7 @@ export class AccountPage {
   }
 
   loadHistory(event: TableLazyLoadEvent): void {
+    this.loadSessions();
     const rows = event.rows ?? HISTORY_PAGE;
     const page = Math.floor((event.first ?? 0) / rows) + 1;
     this.historyLoading.set(true);

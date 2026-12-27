@@ -10,7 +10,13 @@ function model(name, fields, indexes) {
 }
 export const Shift = model(
   "WorkShift",
-  { owner: person, date: day, start: { type: Date, required: true }, end: { type: Date, default: null } },
+  {
+    owner: person,
+    date: day,
+    start: { type: Date, required: true },
+    end: { type: Date, default: null },
+    breaks: [{ start: Date, end: Date }],
+  },
   [
     [{ owner: 1, date: 1 }, { unique: true }],
     [{ owner: 1 }, { unique: true, partialFilterExpression: { end: null } }],

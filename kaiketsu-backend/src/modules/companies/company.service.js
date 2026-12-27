@@ -19,29 +19,17 @@ const findCurrentCompany = async () => {
 
 const getMyCompany = async () => toCompanyResponse(await findCurrentCompany());
 
-const revisions = new Map();
-const revisionKey = (company, version, fields) =>
-  JSON.stringify([String(company._id), version, Object.keys(fields).sort()]);
-
-function mergePolicy(current, patch) {
-  const previous = current.toObject();
-  const calendar = previous.workingDays.map(Number).filter(Boolean);
-  return { ...previous, workingDays: calendar, ...patch };
-}
-
 const updateMyCompany = async ({ version, settings, address, ...fields }) =>
   withTransaction(async () => {
     const company = await findCurrentCompany();
-    const key = revisionKey(company, version, { ...fields, ...address, ...settings });
     if (company.__v !== version) {
-      if (revisions.get(key) === company.__v) return toCompanyResponse(company);
       throw conflict("Company settings were changed by someone else. Reload and try again.", "CONCURRENT_MODIFICATION");
     }
 
     const before = snapshot(company);
     company.set(fields);
-    if (address) company.set("address", { ...company.address?.toObject?.(), ...address, city: address.state });
-    if (settings) company.set("settings", mergePolicy(company.settings, settings));
+    if (address) company.set("address", { ...company.address?.toObject?.(), ...address });
+    if (settings) company.set("settings", { ...company.settings.toObject(), ...settings });
     company.increment();
     await company.save();
 
@@ -52,8 +40,6 @@ const updateMyCompany = async ({ version, settings, address, ...fields }) =>
       before,
       after: snapshot(company),
     });
-    if (revisions.size >= 128) revisions.delete(revisions.keys().next().value);
-    revisions.set(key, company.__v);
     return toCompanyResponse(company);
   });
 

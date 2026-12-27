@@ -20,6 +20,11 @@ export const routes: Routes = [
         loadComponent: () => import('./modules/dashboard/dashboard.page').then((m) => m.DashboardPage),
       },
       {
+        path: 'operations',
+        title: 'Operations',
+        loadComponent: () => import('./modules/operations/operations.page').then((m) => m.OperationsPage),
+      },
+      {
         path: 'work',
         title: 'Work hub',
         loadComponent: () => import('./modules/work/work.page').then((m) => m.WorkPage),

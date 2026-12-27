@@ -25,13 +25,16 @@ export async function overview(auth, { team }) {
   if (team && !manager) throw forbidden();
   const filter = scope(auth, team);
   const date = today(auth);
-  const [shifts, leaves, tasks, holidays, current] = await Promise.all([
+  const [shifts, leaves, tasks, holidays, current, upcoming] = await Promise.all([
     Shift.find(filter).sort({ start: -1 }).limit(100).lean(),
     Leave.find(filter).sort({ reserved: -1, createdAt: -1 }).limit(100).lean(),
     Task.find(filter).sort({ due: 1, createdAt: -1 }).limit(200).lean(),
     Holiday.find().sort({ date: -1 }).limit(100).lean(),
     Shift.findOne({ owner: auth.user._id, $or: [{ end: null }, { date }] })
       .sort({ end: 1 })
+      .lean(),
+    Holiday.findOne({ date: { $gte: date } })
+      .sort({ date: 1 })
       .lean(),
   ]);
   const ids = [...shifts, ...leaves, ...tasks].map((r) => r.owner);
@@ -40,20 +43,24 @@ export async function overview(auth, { team }) {
     .lean();
   const names = new Map(people.map((p) => [String(p._id), p.firstName + " " + p.lastName]));
   const owned = (r) => ({ ...identity(r), owner: r.owner, person: names.get(String(r.owner)) ?? "Archived employee" });
-  const minutes = (r) => (r.end ? Math.round((r.end - r.start) / 60000) : 0);
+  const paused = (r) => Boolean(r.breaks?.length && !r.breaks.at(-1).end);
+  const breakTime = (r) => (r.breaks ?? []).reduce((sum, b) => sum + ((b.end ?? Date.now()) - b.start), 0);
+  const minutes = (r) => (r.end ? Math.max(0, Math.round((r.end - r.start - breakTime(r)) / 60000)) : 0);
   const attendance = shifts.map((r) => ({
     ...owned(r),
     date: r.date,
     start: r.start,
     end: r.end,
     minutes: minutes(r),
+    breakMinutes: Math.round(breakTime(r) / 60000),
+    paused: paused(r),
   }));
   return {
     today: date,
     timezone: auth.company.settings.timezone,
     manager,
     team,
-    clock: current ? (current.end ? "Complete" : "Working") : "Ready",
+    clock: current ? (current.end ? "Complete" : paused(current) ? "On break" : "Working") : "Ready",
     shifts: attendance,
     holidays: holidays.map((r) => ({ ...identity(r), date: r.date, name: r.name })),
     leaves: leaves.map((r) => ({
@@ -73,10 +80,10 @@ export async function overview(auth, { team }) {
       checklist: (r.checklist ?? []).map((i) => ({ id: i._id, text: i.text, done: i.done })),
     })),
     summary: {
-      minutes: attendance.reduce((sum, r) => sum + (r.minutes % 60), 0),
-      pending: leaves.filter((r) => r.reserved).length,
+      minutes: attendance.reduce((sum, r) => sum + r.minutes, 0),
+      pending: leaves.filter((r) => r.status === "Pending").length,
       overdue: tasks.filter((r) => r.due <= date && r.status !== "Done").length,
-      nextHoliday: holidays.find((r) => r.date >= date)?.name ?? null,
+      nextHoliday: upcoming?.name ?? null,
     },
   };
 }
@@ -113,6 +120,19 @@ export const clock = (auth, action) =>
     }
     const row = await Shift.findOne({ owner, end: null });
     if (!row) throw conflict("No open shift.");
+    const last = row.breaks.at(-1);
+    if (last && !last.end) {
+      if (action !== "resume") throw conflict("Resume your shift first.");
+      last.end = new Date();
+      await row.save();
+      return record(row, "resumed");
+    }
+    if (action === "resume") throw conflict("No active break.");
+    if (action === "break") {
+      row.breaks.push({ start: new Date() });
+      await row.save();
+      return record(row, "break-started");
+    }
     row.end = new Date();
     await row.save();
     return record(row, "clocked-out");

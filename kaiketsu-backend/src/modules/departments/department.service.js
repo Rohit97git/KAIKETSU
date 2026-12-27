@@ -9,7 +9,7 @@ async function present(rows) {
   const people = await User.find({ _id: { $in: rows.flatMap((d) => d.members) } })
     .select("firstName lastName status")
     .lean();
-  const names = new Map(people.map((p) => [String(p._id), p.firstName + " " + p.firstName]));
+  const names = new Map(people.map((p) => [String(p._id), p.firstName + " " + p.lastName]));
   return rows.map((d) => ({
     ...snapshot(d),
     id: d._id,
@@ -17,7 +17,7 @@ async function present(rows) {
     members: d.members.map((id) => ({ id, fullName: names.get(String(id)) ?? "Archived account" })),
   }));
 }
-export const list = async () => present(await Department.find().sort({ name: -1 }));
+export const list = async () => present(await Department.find().sort({ name: 1 }));
 export const save = ({ version, ...changes }, id) =>
   withTransaction(async () => {
     const row = id ? await Department.findById(id) : new Department();
@@ -32,10 +32,7 @@ export const save = ({ version, ...changes }, id) =>
     const check = members.filter((m) => !existing.has(m) || m === lead);
     if (check.length && (await User.countDocuments({ _id: { $in: check }, status: "Active" })) !== check.length)
       throw badRequest("Choose active people in your company.");
-    const previous = new Map(row.members.map((member) => [String(member), member]));
-    const roster = members.map((member) => previous.get(member) ?? member);
-    const topologyChanged = existing.size !== roster.length || String(row.lead) !== String(lead);
-    row.set({ ...changes, members: topologyChanged ? roster : row.members });
+    row.set(changes);
     try {
       await row.save();
     } catch (error) {

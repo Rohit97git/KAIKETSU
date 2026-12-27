@@ -103,10 +103,13 @@ describe("refresh token rotation", () => {
     // ...which also killed the legitimate newer token.
     const afterReuse = await api().post("/api/v1/auth/refresh").set("Cookie", second);
     expect(afterReuse.status).toBe(401);
+    await api().get("/api/v1/auth/me").set(auth(company.adminToken)).expect(401);
+    await api().get("/api/v1/auth/me").set(auth(rotated.body.data.accessToken)).expect(401);
 
+    const fresh = await login(company.admin.email);
     const audit = await api()
       .get("/api/v1/audit-logs?action=auth.refresh_token.reuse_detected")
-      .set(auth(company.adminToken));
+      .set(auth(fresh.token)).expect(200);
     expect(audit.body.data).toHaveLength(1);
   });
 

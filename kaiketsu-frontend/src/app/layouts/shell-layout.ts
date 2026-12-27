@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, DestroyRef } from '@angular/core';
+import { OperationsService } from '../modules/operations/operations.service';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MenuItem } from 'primeng/api';
 import { Button } from 'primeng/button';
@@ -29,6 +30,8 @@ export class ShellLayout {
   protected readonly company = this.auth.company;
   protected readonly navigation = computed(() => navigationFor(this.auth.permissions()));
   protected readonly drawerOpen = signal(false);
+  protected readonly unread = signal(0);
+  private readonly operations = inject(OperationsService);
   protected readonly roleNames = computed(() => (this.user()?.roles ?? []).map((role) => role.name).join(', '));
 
   protected readonly userMenu: MenuItem[] = [
@@ -38,6 +41,21 @@ export class ShellLayout {
   ];
 
   constructor() {
+    const destroy = inject(DestroyRef);
+    const sync = () => this.operations.inbox().subscribe({
+      next: box=>this.unread.set(box.unread),error:()=>{}
+    });
+    sync();
+    this.operations.changed.pipe(takeUntilDestroyed()).subscribe(()=>sync());
+    void import('socket.io-client').then(({io})=>{
+      if(destroy.destroyed)return;
+      const socket=io({path:'/api/live', auth:done=>done({token:this.auth.token})});
+      socket.on('inbox',()=>this.operations.changed.next());
+      socket.on('disconnect',(reason)=>{
+        if(!destroy.destroyed&&reason==='io server disconnect')socket.connect();
+      });
+      destroy.onDestroy(()=>{socket.removeAllListeners();socket.disconnect()});
+    });
     // Close the mobile menu after navigating.
     this.router.events
       .pipe(

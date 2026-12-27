@@ -208,6 +208,11 @@ const me = (auth) => ({
 
 // Sets a new password and revokes every existing session for the user.
 const applyNewPassword = async (user, password) => {
+  const history=[user.password,...(user.previousPasswords??[])].filter(Boolean).slice(0,4);
+  for(const hash of history){
+    if(await bcrypt.compare(password,hash)) throw badRequest("Choose a password different from your last four passwords.");
+  }
+  user.previousPasswords=history.slice(0,3);
   user.password = password;
   user.passwordChangedAt = new Date();
   user.tokenVersion += 1;
@@ -219,7 +224,7 @@ const applyNewPassword = async (user, password) => {
 
 // Other devices are logged out; this device gets a fresh session so the user stays signed in.
 const changePassword = async (auth, { currentPassword, newPassword }) => {
-  const user = await User.findById(auth.user._id).select("+password +tokenVersion");
+    const user = await User.findById(auth.user._id).select("+password +tokenVersion +previousPasswords");
   if (!(await user.comparePassword(currentPassword))) {
     // 400, not 401: a 401 would make the frontend think the session expired.
     throw badRequest("Current password is incorrect", undefined, ErrorCodes.AUTH_WRONG_PASSWORD);
@@ -277,7 +282,7 @@ const forgotPassword = async ({ email }) => {
 const resetPassword = async ({ token, password }) =>
   withTransaction(async () => {
     const record = await consumeOneTimeToken(token, AUTH_TOKEN_TYPES.PASSWORD_RESET);
-    const user = await User.findById(record.user).select("+password +tokenVersion").setOptions(UNSCOPED);
+    const user = await User.findById(record.user).select("+password +tokenVersion +previousPasswords").setOptions(UNSCOPED);
     if (!user || user.status !== "Active") throw tokenExpiredOrUsed();
 
     setTenant(user.company, user._id);
@@ -305,7 +310,7 @@ const loginHistory = (auth, query) =>
     { user: auth.user._id },
     { page: query.page, limit: query.limit, sort: buildSort(query.sort, ["createdAt"]) },
     (entry) => ({
-      success: entry.reason === "success",
+      success: entry.success,
       reason: entry.reason,
       ip: entry.ip,
       userAgent: entry.userAgent,
